@@ -34,9 +34,9 @@ data:
       start: '2023-01-01'
       end_exclusive: '2025-01-01'
   region_files:
-    NSW1: ../electricity-price-forecasting-research/data/multi_market_energy_reserve/aemo_nem/nsw1_hourly.csv
-    QLD1: ../electricity-price-forecasting-research/data/multi_market_energy_reserve/aemo_nem/qld1_hourly.csv
-    TAS1: ../electricity-price-forecasting-research/data/multi_market_energy_reserve/aemo_nem/tas1_hourly.csv
+    NSW1: data/aemo_nem/nsw1_hourly.csv
+    QLD1: data/aemo_nem/qld1_hourly.csv
+    TAS1: data/aemo_nem/tas1_hourly.csv
   relabel_splits: true
   load_end_exclusive: '2025-01-01'
 forecast_protocol:

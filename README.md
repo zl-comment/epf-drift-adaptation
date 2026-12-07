@@ -3,6 +3,10 @@
 > **Repository**: `epf-drift-adaptation` *(方法正式缩略名待定 / Method Acronym TBD)*  
 > 面向高波动、多制度迁移电力市场（澳大利亚国家电力市场 AEMO `NSW1` / `QLD1` / `TAS1`，`2015–2024` 十年小时级滚动日前预测）的**三层正交抗漂移概率电价预测框架**代码库。
 
+[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-zhangsanshi%2Faemo--epf--2015--2024-yellow)](https://huggingface.co/datasets/zhangsanshi/aemo-epf-2015-2024)
+[![HF Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-zhangsanshi%2Fepf--drift--adaptation--v1-blue)](https://huggingface.co/zhangsanshi/epf-drift-adaptation-v1)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+
 ---
 
 ## 1. 研究痛点与三大核心创新
@@ -56,7 +60,60 @@
 
 ---
 
-## 3. 代码结构与文档导航
+## 3. Hugging Face 数据集与预训练模型权重
+
+清洗对齐后的十年无泄露数据集与全部预训练模型权重已托管至 Hugging Face Hub（默认 **Private**，需使用已授权账号登录 `hf auth login` 或配置 `HF_TOKEN` 后拉取）：
+
+| 资源类型 | Hugging Face 仓库 | 内容概览 |
+|---|---|---|
+| **Dataset（清洗后数据集）** | [`zhangsanshi/aemo-epf-2015-2024`](https://huggingface.co/datasets/zhangsanshi/aemo-epf-2015-2024) | `NSW1` / `QLD1` / `TAS1` `2015–2024` 小时级真实电价负荷 CSV + 严格 `origin <= t` 无未来泄露拼装的 `predispatch`、`interconnector`、`pdpasa` 与 `dwgm` 燃气外生特征（`~253 MB`） |
+| **Models & Checkpoints（模型与测试预测）** | [`zhangsanshi/epf-drift-adaptation-v1`](https://huggingface.co/zhangsanshi/epf-drift-adaptation-v1) | ① `36` 个神经网络 `.pt` 权重（`DLinear_R3` / `PatchTST_R3` / `DualTimesField_R3` / `DualTimesField_GlobalZ` × 3 地区 × 3 种子，内含 `RobustAnchorTransform` 局部归一化状态，与盲测输出逐位误差 `0.00`）；② 路线 1 双窗加权 `LightGBM` 24h×5 分位树模型（`.json.gz`）；③ Stage-1 冻结配置 JSON；④ `2023–2024` 正式测试集全方法五分位预测归档（`predictions_2023_2024/*.npz`） |
+
+### 一键下载数据集与模型到本仓库
+
+```bash
+pip install -r requirements.txt huggingface_hub
+
+# 1. 下载清洗后的 AEMO 2015–2024 数据集至 ./data/（与 configs/*.yaml 默认路径直接对齐）
+python -c "
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id='zhangsanshi/aemo-epf-2015-2024',
+    repo_type='dataset',
+    local_dir='./data',
+)
+"
+
+# 2. 下载全部预训练模型权重、冻结配置与 2023–2024 测试集预测归档
+python -c "
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id='zhangsanshi/epf-drift-adaptation-v1',
+    repo_type='model',
+    local_dir='./outputs/hf_packages/epf-drift-adaptation-v1',
+)
+"
+```
+
+### 加载路线 3 神经网络权重与局部归一化器示例
+
+```python
+import torch
+from forecasting.drift_adaptation import RobustAnchorTransform
+
+ckpt = torch.load(
+    "outputs/hf_packages/epf-drift-adaptation-v1/checkpoints/neural/DLinear_R3/NSW1/seed2026.pt",
+    map_location="cpu",
+    weights_only=False,
+)
+normalizer = RobustAnchorTransform.from_dict(ckpt["transform_state"])
+model_state_dict = ckpt["model_state_dict"]
+print(ckpt["kind"], ckpt["mode"], "best_epoch=", ckpt["best_epoch"])
+```
+
+---
+
+## 4. 代码结构与文档导航
 
 ```text
 epf-drift-adaptation/
@@ -90,10 +147,10 @@ epf-drift-adaptation/
 
 ---
 
-## 4. 快速测试与复现
+## 5. 快速测试与复现
 
 ```bash
-# 1. 运行全部 122 项单元测试
+# 1. 运行全部单元测试
 PYTHONPATH=. .venv/bin/python -m pytest -v
 
 # 2. 开发集验证（严格仅限 2023 年前切分）
@@ -103,6 +160,9 @@ PYTHONPATH=. .venv/bin/python scripts/run_route3_dev_validation.py --backbones d
 
 # 3. 2023–2024 正式测试集受控评估预检（含冻结 SHA256 强校验与防重跑锁）
 PYTHONPATH=. .venv/bin/python scripts/run_drift_adaptation_test_eval.py --dry-run
+
+# 4. 重新导出并校验 Hugging Face 数据集与模型归档包
+PYTHONPATH=. .venv/bin/python scripts/export_hf_packages.py --gpus 0 1 2 4 5 7
 ```
 
 ## License

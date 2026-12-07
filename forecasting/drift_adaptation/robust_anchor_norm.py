@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
@@ -147,6 +148,39 @@ class RobustAnchorTransform:
     def _require_fitted(self) -> None:
         if self.sigma_min_ is None or self.sigma_max_ is None or self.mean_sigma_train_ is None:
             raise RuntimeError("RobustAnchorTransform must be fitted on training split before transform_split")
+
+    def to_dict(self) -> dict[str, Any]:
+        self._require_fitted()
+        return {
+            "gamma_pd": self.gamma_pd,
+            "tau_price": self.tau_price,
+            "tau_exog": self.tau_exog,
+            "c_pd": self.c_pd,
+            "sigma_floor": self.sigma_floor,
+            "beta_sigma": self.beta_sigma,
+            "sigma_min_": self.sigma_min_,
+            "sigma_max_": self.sigma_max_,
+            "mean_sigma_train_": self.mean_sigma_train_,
+            "continuous_future_cols_": list(self.continuous_future_cols_),
+            "pd_idx_": self.pd_idx_,
+        }
+
+    @classmethod
+    def from_dict(cls, state: Mapping[str, Any]) -> "RobustAnchorTransform":
+        obj = cls(
+            gamma_pd=float(state["gamma_pd"]),
+            tau_price=float(state["tau_price"]),
+            tau_exog=None if state.get("tau_exog") is None else float(state["tau_exog"]),
+            c_pd=float(state["c_pd"]),
+            sigma_floor=float(state["sigma_floor"]),
+            beta_sigma=float(state["beta_sigma"]),
+        )
+        obj.sigma_min_ = float(state["sigma_min_"])
+        obj.sigma_max_ = float(state["sigma_max_"])
+        obj.mean_sigma_train_ = float(state["mean_sigma_train_"])
+        obj.continuous_future_cols_ = tuple(int(x) for x in state["continuous_future_cols_"])
+        obj.pd_idx_ = None if state.get("pd_idx_") is None else int(state["pd_idx_"])
+        return obj
 
     def transform_split(
         self,
@@ -349,6 +383,7 @@ def fit_neural_route3(
     lr_scheduler: str | None = "cosine",
     device: str = "cpu",
     allow_test: bool = False,
+    save_checkpoint_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Train a neural backbone with either GlobalZ (route3_params=None) or Route 3 local anchoring.
 
@@ -509,6 +544,28 @@ def fit_neural_route3(
     model.load_state_dict(best_state)
     if hasattr(model, "set_epoch"):
         model.set_epoch(best_epoch)
+
+    if save_checkpoint_path is not None:
+        ckpt_p = Path(save_checkpoint_path)
+        if not allow_test:
+            assert_no_test_split_path(ckpt_p)
+        ckpt_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp_ckpt = ckpt_p.with_suffix(".pt.tmp")
+        torch.save(
+            {
+                "kind": kind,
+                "seed": int(seed),
+                "mode": "GlobalZ" if route3_params is None else "Route3",
+                "route3_params": None if route3_params is None else dict(route3_params),
+                "transform_state": None if transform is None else transform.to_dict(),
+                "best_epoch": int(best_epoch),
+                "best_selection_pinball": float(best_score),
+                "epochs_executed": len(curve),
+                "model_state_dict": best_state,
+            },
+            tmp_ckpt,
+        )
+        tmp_ckpt.replace(ckpt_p)
 
     q_ev_loc, p_ev_loc = _predict_local_split(model, kind, ev_use, dev, int(batch_size))
     if transform is not None and ev_stats is not None:
