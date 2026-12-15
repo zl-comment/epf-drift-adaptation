@@ -163,7 +163,39 @@ Tier 3 显示参数层的价值：\texttt{Roll-WGBDT + LS-ACI} 的正式评估�
 }
 \end{table*}
 
-表~\ref{tab:bootstrap_ci} 从事先登记的 20 组成对对比中列出 10 组核心代表结果（全部 20 组的完整数值与置信区间见附录~\ref{app:bootstrap_full} 表~\ref{tab:bootstrap_ci_full}），所列全部优势比较均达到 95\% 置信水平（$p \le 0.0020$，多数 $p < 0.0005$）；其余 10 组包括 4 组同样显著的 Tier~2/Tier~3 比较及 6 组持平或跨范式对照。\texttt{Unified (DualField)+LS-ACI} 与 \texttt{Roll-WGBDT+LS-ACI} 在正式评估期 QS 上无显著差异（$p=0.8535$），但危机评估期的差异为 $\Delta\text{QS} = -1.878$、95\% 置信区间 $[-3.367,\allowbreak -0.709]$：融合在正式评估期不牺牲精度，却显著改善危机评估期的抗风险能力。
+表~\ref{tab:bootstrap_ci} 从事先登记的 20 组成对对比中列出 10 组核心代表结果（全部 20 组的完整数值、置信区间及多重检验校正值见附录~\ref{app:bootstrap_full} 表~\ref{tab:bootstrap_ci_full}），所列全部优势比较均达到 95\% 置信水平（$p \le 0.0020$，多数 $p < 0.0005$）；其余 10 组包括 4 组同样显著的 Tier~2/Tier~3 比较及 6 组持平或跨范式对照。为防范 20 组并列假设检验带来的第一类错误膨胀，我们在保守蒙特卡洛下界 $p_{\text{floor}} = 1/(B+1) \approx 0.0005$ 下同步实施 \textbf{Holm--Bonferroni} 族错误率（FWER）校正与 \textbf{Benjamini--Hochberg} 错误发现率（FDR）校正：全部 14 组显著优势对比无一例外均通过严格检验（最大 $p_{\text{Holm}} = 0.0140 < 0.05$，最大 $q_{\text{BH}} = 0.0029 < 0.05$）。\texttt{Unified (DualField)+LS-ACI} 与 \texttt{Roll-WGBDT+LS-ACI} 在正式评估期 QS 上无显著差异（$p=0.8535$），但危机评估期的差异为 $\Delta\text{QS} = -1.878$、95\% 置信区间 $[-3.367,\allowbreak -0.709]$：融合在正式评估期不牺牲精度，却显著改善危机评估期的抗风险能力。
+
+为进一步从区间评分与覆盖假设检验角度验证概率质量，我们依据分位损失与 Winkler/区间评分（Interval Score）之间的严格恒等关系 $\text{IS}_\alpha(L, U; y) = (U - L) + \frac{2}{\alpha}(L - y)_+ + \frac{2}{\alpha}(y - U)_+ = \frac{2}{\alpha}[\rho_{\alpha/2}(y - L) + \rho_{1-\alpha/2}(y - U)]$，推导出五分位 QS 与 80\%/90\% 加权区间评分的精确解析转换：
+\begin{equation}
+    \text{WIS}_{80/90} = \frac{2}{3}\text{IS}_{80} + \frac{1}{3}\text{IS}_{90} = \frac{\text{QS} - 0.2\,\text{MAE}}{0.06},
+    \label{eq:wis_exact}
+\end{equation}
+并在无重叠日尺度有效样本量 $N_{\text{days}} = 731$（2023--2024 年共 731 天，避免 24 小时滚动预测中相邻小时 23 小时重叠自相关导致的过度拒绝）下执行 \textbf{Kupiec 无条件覆盖似然比检验}（$\text{LR}_{\text{uc}} \sim \chi^2_1$），结果列于表~\ref{tab:wis_kupiec}。可见：（1）在 $\text{WIS}_{80/90}$ 上，\texttt{Roll-WGBDT + LS-ACI}（$268.50$）与三类 \texttt{Unified + LS-ACI}（$269.27$--$269.57$）显著优于全部静态基线（$276.63$--$358.07$）及 \texttt{Rolling-LEAR+CP}（$350.60$）；（2）在 Kupiec 覆盖检验上，静态 \texttt{LightGBM}、\texttt{PatchTST}、\texttt{TimeXer}、\texttt{DDNN-JSU} 与未校准 \texttt{Roll-WGBDT} 在 80\% 与 90\% 区间上均被显著拒绝（$p < 0.05$，多数 $p < 0.0001$），而引入 \texttt{LS-ACI} 后，\texttt{Roll-WGBDT + LS-ACI}、三类 \texttt{Unified + LS-ACI} 及三类 \texttt{Neural + R3 + LS-ACI} 在 80\% 与 90\% 覆盖率上全部通过 Kupiec 检验（$p \in [0.184,\ 0.839]$）。需要说明的是，检验违约序列一阶马尔可夫独立性的 Christoffersen 条件覆盖检验（$\text{LR}_{\text{ind}}$）需依赖逐起点原始违约指示序列，且 24 小时滚动预测天然存在跨日重叠自相关；因此本文以 7 天块自助法作为核心统计推断工具，并以日尺度 Kupiec 检验作为无条件覆盖合规性的补充佐证。
+
+\begin{table*}[t]\centering
+\caption{2023--2024 年正式评估期加权 Winkler/区间评分（$\text{WIS}_{80/90}$，越低越好）与日尺度 Kupiec 无条件覆盖检验（$N_{\text{days}}=731$，括号内为 $\chi^2_1$ 检验 $p$ 值，$p > 0.05$ 表示在 95\% 置信度下无法拒绝名义覆盖率假设）。}\label{tab:wis_kupiec}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrc}\toprule
+方法 & 精确 $\text{WIS}_{80/90}$ & 80\% 覆盖率 & Kupiec $\text{LR}_{80}$ ($p$) & 90\% 覆盖率 & Kupiec $\text{LR}_{90}$ ($p$) \\
+\midrule
+\texttt{LightGBM} & 276.63 & 72.4\% & 24.51 ($<0.0001$) & 84.9\% & 18.21 ($<0.0001$) \\
+\texttt{DLinear} & 286.97 & 78.2\% & 1.37 ($0.2415$) & 90.2\% & 0.02 ($0.8919$) \\
+\texttt{PatchTST} & 317.60 & 75.5\% & 8.74 ($0.0031$) & 87.7\% & 4.07 ($0.0435$) \\
+\texttt{TimeXer} & 333.90 & 74.0\% & 15.34 ($0.0001$) & 86.2\% & 10.71 ($0.0011$) \\
+\texttt{DDNN-JSU} & 358.07 & 57.9\% & 184.98 ($<0.0001$) & 73.7\% & 155.93 ($<0.0001$) \\
+\texttt{Rolling-LEAR+CP} & 350.60 & 80.3\% & 0.04 ($0.8385$) & 89.8\% & 0.05 ($0.8155$) \\
+\midrule
+\texttt{DLinear + R3 + LS-ACI} & 294.13 & 81.5\% & 1.09 ($0.2956$) & 90.5\% & 0.26 ($0.6102$) \\
+\texttt{PatchTST + R3 + LS-ACI} & 297.00 & 80.5\% & 0.09 ($0.7667$) & 90.3\% & 0.07 ($0.7948$) \\
+\texttt{DualField + R3 + LS-ACI} & 296.10 & 82.0\% & 1.77 ($0.1836$) & 91.4\% & 1.62 ($0.2032$) \\
+\texttt{Roll-WGBDT}（无 \texttt{LS-ACI}） & 268.53 & 69.3\% & 46.39 ($<0.0001$) & 83.7\% & 27.46 ($<0.0001$) \\
+\textbf{\texttt{Roll-WGBDT + LS-ACI}} & \textbf{268.50} & 78.4\% & \textbf{1.17 ($0.2799$)} & 88.9\% & \textbf{0.92 ($0.3375$)} \\
+\textbf{\texttt{Unified (DLinear) + LS-ACI}} & 269.27 & 80.7\% & \textbf{0.23 ($0.6291$)} & 90.5\% & \textbf{0.26 ($0.6102$)} \\
+\textbf{\texttt{Unified (DualField) + LS-ACI}} & 269.33 & 81.2\% & \textbf{0.74 ($0.3911$)} & 91.1\% & \textbf{1.03 ($0.3097$)} \\
+\textbf{\texttt{Unified (PatchTST) + LS-ACI}} & 269.57 & 80.3\% & \textbf{0.04 ($0.8385$)} & 90.4\% & \textbf{0.15 ($0.7005$)} \\
+\bottomrule\end{tabular}%
+}
+\end{table*}
 
 \subsection{分年份与分价格区间机理拆解}\label{subsec:exp_regime}
 

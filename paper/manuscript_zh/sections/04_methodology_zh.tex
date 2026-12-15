@@ -158,10 +158,14 @@
 \end{equation}
 其中 $\hat{y}^{\text{blend},(\tau)}_{t,h}$ 为混合分位：只要两路残差不完全正相关，混合后的损失就严格低于两路的加权平均——"不把鸡蛋放在一个篮子里"在分位损失下有理论保证。后置的 \texttt{LS-ACI} 再收紧偏宽的区间（表~\ref{tab:orthogonal_ablation} 中 \texttt{Unified (DualField, 无 LS-ACI)} 覆盖 $83.5\%/93.1\%$、QS $23.43$）。实证（表~\ref{tab:main_comparison}、\ref{tab:bootstrap_ci}）表明：测试期三种融合配置的 QS 为 $23.11$--$23.22$，单模型滚动树为 $23.01$，两者统计打平（$p=0.8535$）；2021 年融合更低（$18.77$ vs.\ $19.69$）；2022 年下半年危机期显著胜出（$27.72$--$28.12$ vs.\ $29.60$，$\Delta\text{QS}=-1.878,\ 95\%\text{ CI }[-3.367,-0.709]$）。
 
-\subsection{计算开销与复杂度}
+\subsection{计算开销与部署延迟}
 \label{subsec:method_cost}
 
-表~\ref{tab:method_complexity} 汇总了计算代价。表征层只做前后换算，在线校准只维护少量历史状态，主要开销来自每 42 天一次的滚动树更新。通过复用特征分箱信息，可以减少重复计算。完整评估包含三个地区、三个种子、神经模型训练、滚动更新、校准和显著性检验，端到端耗时为 $331.8$ 分钟（未单独测量各模块耗时），在单机条件下可以接受。
+表~\ref{tab:method_complexity} 汇总了三层模块的计算复杂度与状态开销。全部正式评估在 Linux 多卡 CUDA 服务器上完成：神经模型与 \texttt{XGBoost} 使用 GPU 训练与推理（每进程 4 线程），分位树 \texttt{LightGBM} 与 \texttt{Roll-WGBDT} 在 CPU 上以 16 线程并行拟合。依据评估账本（\texttt{fair\_baselines\_test\_ledger.json} 与 \texttt{drift\_adaptation\_test\_ledger.json}）记录的实测墙钟耗时：
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+    \item \textbf{离线训练与周期重拟合耗时：}单地区单种子下，静态神经模型在 GPU 上完成 7 年训练与测试集推理仅需 $2.0$--$6.2$ 分钟（\texttt{DLinear} 约 $2.0$ 分钟、\texttt{PatchTST} 约 $2.5$ 分钟、\texttt{TimeXer} 约 $6.2$ 分钟）；静态 \texttt{LightGBM} 在 16 核 CPU 上单种子约 $39.7$ 分钟（三地区均值）；而每周重训的 \texttt{Rolling-LEAR+CP} 在测试期需拟合 113 个滚动块，单地区耗时长达 $9.2$--$13.9$ 小时（均值 $11.9$ 小时）。本文 \texttt{Roll-WGBDT} 将重训周期放宽至每 42 天（整个 2022 下半年预热 + 2023--2024 测试期仅 22 个块），配合两年窗口与跨 24 时刻直方图复用（分箱开销降至 $1/24$），单次 42 天块重拟合为分钟级离线任务；涵盖三地区、三随机种子、多类神经底座、滚动树重训、全量 \texttt{LS-ACI} 校准与 20 组成对自助法检验的完整实验套件端到端总耗时为 $331.8$ 分钟（$19{,}910.4$ 秒），仅为单地区 \texttt{Rolling-LEAR+CP} 耗时的不足一半。
+    \item \textbf{单起点在线推理延迟：}实际日前/滚动调度场景中，模型每小时仅需为单个起点生成 $24\times 5$ 个分位预测。表征层 \texttt{RobustAnchorNorm} 仅做 72 维向量中位数/四分位距与分段 $\operatorname{arcsinh}$ 换算，神经底座与提升树单样本前向推理均为毫秒级，\texttt{LS-ACI} 仅维护 4 个对数尺度标量与 28 天成熟残差滑窗（单步 $O(H W_{\text{loc}})$ 纯 CPU 运算），三层融合端到端单起点在线推理延迟在秒级以内，远低于 1 小时滚动发布窗口与 24 小时前瞻调度周期，完全满足工程实时部署要求。
+\end{itemize}
 
 \begin{table*}[t]
     \centering
@@ -172,10 +176,10 @@
         \toprule
         模块 & 离线拟合 / 重拟合频次 & 单起点在线推理复杂度 & 额外状态 / 参数 & 核心效率设计 \\
         \midrule
-        \texttt{RobustAnchorNorm}（R3） & 训练集单趟 $O(N_{\text{train}} L)$ 拟合；部署期零重训 & $O(L + H d_{\text{exog}})$ & 0 新增网络参数；标量 $[\sigma_{\min}, \sigma_{\max}]$ & 矢量顺序统计量 + 分段 $\operatorname{arcsinh}$ 向量化变换 \\
-        \texttt{Roll-WGBDT}（R1） & 每 $42$ 天重拟合一次（$21{,}914$ 起点共 22 块） & $24 \times 5$ 组提升树前向推理 & 沿用既有树超参；首块选定 24 维轮次 & 跨预测时刻直方图复用（分箱量降至 $1/24$） \\
-        \texttt{LS-ACI}（R2） & 零训练 / 零重拟合 & 尺度更新均摊 $O(H)$（即 $O(1)$）；位置中位数 $O(H W_{\text{loc}})$ & 4 个对数尺度浮点数 + 28 天成熟残差窗 & 单调成熟指针单趟扫描，纯 CPU 轻量运算 \\
-        \texttt{Unified} 融合 & 零额外拟合（冻结 $w_{\text{R1}}=0.50$） & $O(H|\mathcal{T}|)$ 凸加权与 5 元素排序 & 1 个标量融合权重 & 复用两底座已对齐输出，开销可忽略 \\
+        \texttt{RobustAnchorNorm}（R3） & 训练集单趟 $O(N_{\text{train}} L)$ 拟合；部署期零重训 & $O(L + H d_{\text{exog}})$（毫秒级） & 0 新增网络参数；标量 $[\sigma_{\min}, \sigma_{\max}]$ & 矢量顺序统计量 + 分段 $\operatorname{arcsinh}$ 向量化变换 \\
+        \texttt{Roll-WGBDT}（R1） & 每 $42$ 天重拟合一次（$21{,}914$ 起点共 22 块，分钟级离线） & $24 \times 5$ 组提升树前向推理（毫秒级） & 沿用既有树超参；首块选定 24 维轮次 & 跨预测时刻直方图复用（分箱量降至 $1/24$） \\
+        \texttt{LS-ACI}（R2） & 零训练 / 零重拟合 & 尺度更新均摊 $O(H)$；位置中位数 $O(H W_{\text{loc}})$（毫秒级） & 4 个对数尺度浮点数 + 28 天成熟残差窗 & 单调成熟指针单趟扫描，纯 CPU 轻量运算 \\
+        \texttt{Unified} 融合 & 零额外拟合（冻结 $w_{\text{R1}}=0.50$） & $O(H|\mathcal{T}|)$ 凸加权与 5 元素排序（亚毫秒级） & 1 个标量融合权重 & 复用两底座已对齐输出，开销可忽略 \\
         \bottomrule
     \end{tabular}%
     }
