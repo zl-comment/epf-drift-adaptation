@@ -1,0 +1,261 @@
+\documentclass[tikz,border={8pt 16pt 8pt 8pt}]{standalone}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Palette consistent with Figure 1
+\definecolor{baseBg}{HTML}{F7F7F7}
+\definecolor{baseBorder}{HTML}{BDBDBD}
+\definecolor{failRed}{HTML}{C62828}
+\definecolor{failBg}{HTML}{FFEBEE}
+
+\definecolor{r3Blue}{HTML}{1565C0}
+\definecolor{r3Bg}{HTML}{E3F2FD}
+\definecolor{r1Orange}{HTML}{D84315}
+\definecolor{r1Bg}{HTML}{FBE9E7}
+\definecolor{r2Green}{HTML}{0B7A3E}
+\definecolor{r2Bg}{HTML}{E8F5E9}
+\definecolor{bbPurple}{HTML}{5E35B1}
+\definecolor{bbBg}{HTML}{EDE7F6}
+\definecolor{textDark}{HTML}{212121}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    arr/.style={->, line width=1.15pt, draw=gray!65!black}
+]
+
+% =============================================================================
+% LEFT: Shared Illustrated Input (Volatile Price Stream with Spike & Neg Price)
+% =============================================================================
+\draw[draw=gray!70, fill=white, rounded corners=4pt, line width=0.9pt]
+    (-0.2, -3.35) rectangle (2.55, 3.15);
+\node[font=\bfseries\scriptsize, text=textDark, align=center] at (1.18, 2.72)
+    {Spot Price Stream};
+\node[font=\fontsize{6.0}{7.0}\selectfont, text=gray!65!black, align=center] at (1.18, 2.30)
+    {(+ Exogenous \& Predispatch)};
+
+% Mini waveform: calm -> huge red spike -> negative dip
+\begin{scope}[shift={(0.08, -0.35)}]
+    % zero line
+    \draw[gray!45, dashed, line width=0.5pt] (0, 0.35) -- (2.2, 0.35);
+    \node[anchor=east, font=\fontsize{5.5}{6}\selectfont, text=gray!65!black] at (0.04, 0.35) {$0$};
+    % waveform
+    \draw[r3Blue!85!black, line width=1.1pt]
+        (0.05, 0.55) -- (0.25, 0.65) -- (0.45, 0.50) -- (0.65, 0.72) -- (0.82, 0.58)
+        -- (0.95, 2.25) -- (1.08, 0.62) -- (1.30, 0.55) -- (1.55, 0.05) -- (1.78, 0.48)
+        -- (2.00, 0.68) -- (2.18, 0.56);
+    % highlight spike dot
+    \fill[failRed] (0.95, 2.25) circle (2.2pt);
+    \node[anchor=west, font=\bfseries\fontsize{5.8}{6.5}\selectfont, text=failRed]
+        at (1.02, 2.20) {Spike};
+    % highlight negative price
+    \fill[r3Blue] (1.55, 0.05) circle (2.0pt);
+    \node[anchor=north, font=\bfseries\fontsize{5.8}{6.5}\selectfont, text=r3Blue]
+        at (1.55, -0.05) {Neg.\ price};
+\end{scope}
+
+% Regime shift mini strip at bottom of input box
+\fill[r2Bg, rounded corners=1pt] (0.08, -1.65) rectangle (0.76, -1.32);
+\fill[failBg, rounded corners=1pt] (0.80, -1.65) rectangle (1.52, -1.32);
+\fill[r3Bg, rounded corners=1pt] (1.56, -1.65) rectangle (2.28, -1.32);
+\node[font=\fontsize{5.5}{6}\selectfont, text=r2Green] at (0.42, -1.49) {Calm};
+\node[font=\fontsize{5.5}{6}\selectfont, text=failRed] at (1.16, -1.49) {Crisis};
+\node[font=\fontsize{5.5}{6}\selectfont, text=r3Blue] at (1.92, -1.49) {New};
+\node[font=\fontsize{5.8}{6.8}\selectfont, text=gray!65!black, align=center] at (1.18, -2.05)
+    {Multi-regime shift\\\& 24h label lag};
+
+% =============================================================================
+% TOP TRACK: Conventional Pipeline (Visual Failure Cartoons)
+% =============================================================================
+\node[anchor=west, font=\bfseries\footnotesize, text=gray!50!black]
+    at (3.15, 3.40) {Conventional Pipeline (Fragile Under Multi-Regime Drift)};
+
+% --- Top Stage 1: Global Z / RevIN flattens wave ---
+\draw[draw=baseBorder, fill=baseBg, rounded corners=4pt, line width=0.8pt]
+    (3.2, 1.25) rectangle (6.55, 3.15);
+\node[font=\bfseries\scriptsize, text=textDark] at (4.88, 2.90) {Global Z / RevIN};
+\begin{scope}[shift={(3.45, 1.75)}]
+    \draw[gray!40, line width=0.5pt] (0, 0) -- (2.85, 0);
+    % Flattened wave + spike
+    \draw[gray!75!black, line width=1.0pt]
+        (0.05, 0.08) -- (0.95, 0.09) -- (1.15, 0.85) -- (1.35, 0.07) -- (2.80, 0.08);
+    \fill[failRed] (1.15, 0.85) circle (1.8pt);
+\end{scope}
+\node[fill=failBg, draw=failRed!65, rounded corners=2pt, inner sep=1.8pt,
+      font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=failRed]
+    at (4.88, 1.48) {Normal wave flattened};
+
+% --- Top Stage 2: Static / Short-Window explodes ---
+\draw[draw=baseBorder, fill=baseBg, rounded corners=4pt, line width=0.8pt]
+    (7.3, 1.25) rectangle (10.65, 3.15);
+\node[font=\bfseries\scriptsize, text=textDark] at (8.98, 2.90) {Static / Short Window};
+\begin{scope}[shift={(7.55, 1.78)}]
+    \draw[gray!40, line width=0.5pt] (0, 0) -- (2.85, 0);
+    % Stale flat line
+    \draw[gray!70, dashed, line width=0.9pt] (0.05, 0.25) -- (2.80, 0.25);
+    % Exploding curve shooting out of cap
+    \draw[failRed, line width=1.2pt] (0.05, 0.28) .. controls (1.4, 0.30) and (2.0, 0.35) .. (2.60, 0.92);
+    \draw[failRed, dotted, line width=0.7pt] (0, 0.72) -- (2.85, 0.72);
+    \node[anchor=west, font=\fontsize{5.3}{6}\selectfont, text=failRed] at (0.02, 0.82) {Cap};
+\end{scope}
+\node[fill=failBg, draw=failRed!65, rounded corners=2pt, inner sep=1.8pt,
+      font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=failRed]
+    at (8.98, 1.48) {Stale or tail explosion};
+
+% --- Top Stage 3: Narrow / Missed Interval ---
+\draw[draw=baseBorder, fill=baseBg, rounded corners=4pt, line width=0.8pt]
+    (11.4, 1.25) rectangle (14.75, 3.15);
+\node[font=\bfseries\scriptsize, text=textDark] at (13.08, 2.90) {Fixed Output Intervals};
+\begin{scope}[shift={(11.65, 1.78)}]
+    % Narrow gray band
+    \fill[gray!30] (0.05, 0.22) rectangle (2.80, 0.48);
+    \draw[gray!65, line width=0.6pt] (0.05, 0.35) -- (2.80, 0.35);
+    % Actual dots falling outside!
+    \foreach \x/\y in {0.35/0.68, 0.85/0.05, 1.40/0.78, 1.95/0.36, 2.45/0.75} {
+        \fill[failRed] (\x, \y) circle (1.8pt);
+    }
+\end{scope}
+\node[fill=failBg, draw=failRed!65, rounded corners=2pt, inner sep=1.8pt,
+      font=\bfseries\fontsize{6.0}{6.8}\selectfont, text=failRed]
+    at (13.08, 1.48) {Severe under-coverage};
+
+% Top connecting arrows
+\draw[arr] (2.55, 2.20) -- (3.20, 2.20);
+\draw[arr] (6.55, 2.20) -- (7.30, 2.20);
+\draw[arr] (10.65, 2.20) -- (11.40, 2.20);
+
+% Divider
+\draw[dashed, gray!45, line width=0.8pt] (3.1, 0.82) -- (17.7, 0.82);
+
+% =============================================================================
+% BOTTOM TRACK: Proposed 3-Layer Orthogonal Plug-Ins (Visual Micro-Plots)
+% =============================================================================
+\node[anchor=west, font=\bfseries\footnotesize, text=r2Green]
+    at (3.15, 0.42) {Proposed Orthogonal Multi-Layer Plug-Ins (Unchanged Backbones)};
+
+% --- Module 1: Representation (RobustAnchorNorm) ---
+\draw[draw=r3Blue, fill=r3Bg, rounded corners=4pt, line width=1.15pt]
+    (3.2, -1.25) rectangle (6.95, 0.20);
+\node[font=\bfseries\scriptsize, text=r3Blue] at (5.08, -0.04) {1. \texttt{RobustAnchorNorm}};
+\begin{scope}[shift={(3.45, -1.05)}]
+    % IQR band + median anchor + clean wave (spike damped)
+    \fill[r3Blue!22] (0.05, 0.16) rectangle (3.25, 0.56);
+    \draw[r3Blue, dashed, line width=0.75pt] (0.05, 0.36) -- (3.25, 0.36);
+    \draw[r3Blue!90!black, line width=1.15pt]
+        (0.08, 0.28) -- (0.50, 0.48) -- (0.95, 0.24) -- (1.40, 0.68)
+        -- (1.85, 0.30) -- (2.30, 0.18) -- (2.75, 0.46) -- (3.20, 0.34);
+    \node[anchor=west, font=\fontsize{5.4}{6}\selectfont, text=r3Blue] at (1.50, 0.69) {IQR + Anchor};
+\end{scope}
+
+% --- Any Neural Backbone (Iconic Mini Network) ---
+\draw[draw=bbPurple, fill=bbBg, rounded corners=4pt, line width=0.95pt]
+    (7.65, -1.25) rectangle (10.65, 0.20);
+\node[font=\bfseries\scriptsize, text=bbPurple] at (9.15, -0.04) {Any Neural Net};
+% Mini 3-layer neural icon
+\begin{scope}[shift={(8.25, -1.02)}]
+    \foreach \y in {0.10, 0.36, 0.62} {
+        \foreach \yy in {0.16, 0.56} {
+            \draw[bbPurple!45, line width=0.5pt] (0.15, \y) -- (0.90, \yy);
+            \draw[bbPurple!45, line width=0.5pt] (0.90, \yy) -- (1.65, \y);
+        }
+    }
+    \foreach \y in {0.10, 0.36, 0.62} {
+        \fill[bbPurple] (0.15, \y) circle (2.0pt);
+        \fill[bbPurple] (1.65, \y) circle (2.0pt);
+    }
+    \foreach \yy in {0.16, 0.56} {
+        \fill[bbPurple!80] (0.90, \yy) circle (2.2pt);
+    }
+\end{scope}
+
+% --- Module 2: Parameter Update (Roll-WGBDT) ---
+\draw[draw=r1Orange, fill=r1Bg, rounded corners=4pt, line width=1.15pt]
+    (3.2, -3.35) rectangle (10.65, -1.78);
+\node[font=\bfseries\scriptsize, text=r1Orange] at (6.92, -2.02)
+    {2. \texttt{Roll-WGBDT} (Dual-Decay Rolling Quantile Tree)};
+% Mini dual-decay weight curve + floor + rolling step arrows
+\begin{scope}[shift={(3.55, -3.15)}]
+    \draw[gray!55, line width=0.55pt] (0, 0) -- (6.7, 0);
+    % Floor line w_min
+    \draw[r1Orange!75, dashed, line width=0.75pt] (0, 0.22) -- (6.7, 0.22);
+    \node[anchor=south west, font=\bfseries\fontsize{5.6}{6.2}\selectfont, text=r1Orange]
+        at (0.05, 0.24) {Tail floor $w_{\min}$};
+    % Dual-timescale decay curve rising toward right (recent)
+    \fill[r1Orange!20]
+        (0.05, 0.0) -- (0.05, 0.22) .. controls (3.0, 0.23) and (4.8, 0.30) .. (6.55, 0.85)
+        -- (6.55, 0.0) -- cycle;
+    \draw[r1Orange, line width=1.3pt]
+        (0.05, 0.22) .. controls (3.0, 0.23) and (4.8, 0.30) .. (6.55, 0.85);
+    \node[anchor=east, font=\bfseries\fontsize{5.6}{6.2}\selectfont, text=r1Orange]
+        at (6.45, 0.72) {Fast + slow decay};
+    % Rolling shift markers
+    \draw[->, >=Stealth, r1Orange!85!black, line width=0.8pt] (4.9, 0.09) -- (5.6, 0.09);
+    \draw[->, >=Stealth, r1Orange!85!black, line width=0.8pt] (5.75, 0.09) -- (6.45, 0.09);
+\end{scope}
+
+% --- Module 3: Inference (LS-ACI & Fusion) ---
+\draw[draw=r2Green, fill=r2Bg, rounded corners=4pt, line width=1.2pt]
+    (11.4, -3.35) rectangle (14.75, 0.20);
+\node[font=\bfseries\scriptsize, text=r2Green, align=center] at (13.08, -0.14)
+    {3. \texttt{LS-ACI} \& Fusion};
+
+% Mini asymmetric fan / bidirectional arrows visual
+\begin{scope}[shift={(11.65, -2.55)}]
+    % Asymmetric 90% and 80% bands (wider upper tail, tighter lower tail)
+    \fill[r2Green!18] (0.05, 0.75) -- (2.80, 1.85) -- (2.80, 0.40) -- (0.05, 0.65) -- cycle;
+    \fill[r2Green!35] (0.05, 0.75) -- (2.80, 1.48) -- (2.80, 0.56) -- (0.05, 0.68) -- cycle;
+    \draw[r2Green!90!black, line width=1.15pt] (0.05, 0.72) -- (2.80, 0.92);
+    % Asymmetric bidirectional arrows
+    \draw[<->, >=Stealth, r2Green!90!black, line width=0.95pt] (2.42, 1.32) -- (2.42, 1.92);
+    \draw[<->, >=Stealth, r2Green!90!black, line width=0.95pt] (2.42, 0.34) -- (2.42, 0.62);
+    \node[anchor=east, font=\bfseries\fontsize{5.6}{6.2}\selectfont, text=r2Green!90!black]
+        at (2.34, 1.72) {Upper $\kappa^+$};
+    \node[anchor=east, font=\bfseries\fontsize{5.6}{6.2}\selectfont, text=r2Green!90!black]
+        at (2.34, 0.42) {Lower $\kappa^-$};
+\end{scope}
+\node[font=\fontsize{6.0}{6.8}\selectfont, text=r2Green!90!black, align=center]
+    at (13.08, -2.98) {Tree + Neural Blend\\Bidirectional Tuning};
+
+% --- Final Calibrated Output ---
+\draw[draw=r2Green, fill=white, rounded corners=4pt, line width=1.15pt]
+    (15.35, -3.35) rectangle (17.75, 0.20);
+\node[font=\bfseries\scriptsize, text=r2Green, align=center] at (16.55, -0.14)
+    {Calibrated\\Forecasts};
+\begin{scope}[shift={(15.55, -2.35)}]
+    % Clean green band covering actuals nicely
+    \fill[r2Green!22]
+        (0.05, 0.35) -- (0.65, 0.55) -- (1.15, 1.38) -- (1.65, 0.50) -- (2.00, 0.62)
+        -- (2.00, 0.20) -- (1.65, 0.05) -- (1.15, 0.48) -- (0.65, 0.18) -- (0.05, 0.12) -- cycle;
+    \draw[r2Green, line width=1.0pt]
+        (0.05, 0.24) -- (0.65, 0.36) -- (1.15, 0.92) -- (1.65, 0.26) -- (2.00, 0.40);
+    \foreach \x/\y in {0.25/0.28, 0.65/0.40, 1.15/1.15, 1.65/0.16, 1.92/0.44} {
+        \fill[textDark] (\x, \y) circle (1.5pt);
+    }
+\end{scope}
+\node[fill=r2Bg, draw=r2Green!70, rounded corners=2pt, inner sep=2pt,
+      font=\bfseries\fontsize{5.9}{6.6}\selectfont, text=r2Green]
+    at (16.55, -2.98) {80\%/90\% On-Target};
+
+% Forward arrows (bottom track)
+\draw[arr, r3Blue] (2.55, -0.52) -- (3.20, -0.52);
+\draw[arr, r3Blue] (6.95, -0.52) -- (7.65, -0.52);
+\draw[arr, bbPurple] (10.65, -0.52) -- (11.40, -0.52);
+\draw[arr, r1Orange] (2.55, -2.56) -- (3.20, -2.56);
+\draw[arr, r1Orange] (10.65, -2.56) -- (11.40, -2.56);
+\draw[arr, r2Green, line width=1.35pt] (14.75, -1.58) -- (15.35, -1.58);
+
+% Dynamic 24h-lagged feedback loop
+\draw[->, >=Stealth, r2Green!85!black, dashed, line width=1.05pt]
+    (16.55, -3.35) -- (16.55, -3.95) -- (13.08, -3.95) -- (13.08, -3.35);
+\node[below, font=\bfseries\fontsize{6.2}{7}\selectfont, text=r2Green!85!black]
+    at (14.82, -3.98) {$t - 24\text{h}$ Mature Feedback};
+
+\draw[->, >=Stealth, r1Orange!85!black, dashed, line width=1.0pt]
+    (13.08, -3.95) -- (6.92, -3.95) -- (6.92, -3.35);
+\node[below, font=\bfseries\fontsize{6.2}{7}\selectfont, text=r1Orange!85!black]
+    at (10.0, -3.98) {42d Causal Refit ($t - 24\text{h}$)};
+
+\end{tikzpicture}
+\end{document}

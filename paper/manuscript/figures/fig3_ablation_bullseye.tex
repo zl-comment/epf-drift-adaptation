@@ -1,0 +1,90 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+\definecolor{oursGreen}{HTML}{0B7A3E}
+\definecolor{r1Red}{HTML}{D84315}
+\definecolor{r12Orange}{HTML}{EF6C00}
+\definecolor{neuralBlue}{HTML}{1565C0}
+\definecolor{r32Blue}{HTML}{1E88E5}
+\definecolor{bandGreen}{HTML}{E8F5E9}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+\begin{axis}[
+    width=12.8cm,
+    height=6.8cm,
+    xmin=65.0, xmax=90.0,
+    ymin=21.8, ymax=30.9,
+    xlabel={\textbf{2023--2024 Test 80\% Coverage (\%) \ [Nominal Target = 80\%]}},
+    ylabel={\textbf{2023--2024 Test Macro QS \ (Lower is Better)}},
+    xlabel style={font=\small},
+    ylabel style={font=\small},
+    tick label style={font=\footnotesize},
+    axis lines*=left,
+    grid=major,
+    grid style={dotted, gray!50},
+    clip=false,
+]
+    % Nominal 80% target band & dashed line
+    \fill[bandGreen, opacity=0.80] (axis cs:78.5,21.8) rectangle (axis cs:81.5,30.9);
+    \draw[oursGreen, dashed, line width=1.2pt] (axis cs:80.0,21.8) -- (axis cs:80.0,30.9);
+
+    \node[anchor=north east, font=\itshape\footnotesize, text=purple!80!black]
+        at (axis cs:79.4, 30.65) {Under-covered};
+    \node[anchor=north west, font=\itshape\footnotesize, text=teal!85!black]
+        at (axis cs:80.6, 30.65) {Over-covered};
+
+    % Static baselines (muted gray dots)
+    \addplot[only marks, mark=*, mark size=2.4pt, color=gray!75!black] coordinates {
+        (72.4, 24.01)
+        (73.0, 25.31)
+        (78.2, 26.11)
+        (75.5, 28.27)
+        (74.0, 29.30)
+        (69.7, 28.92)
+        (73.6, 27.14)
+    };
+    \node[anchor=east, font=\scriptsize, text=gray!55!black] at (axis cs:71.9, 24.05) {Static LightGBM};
+    \node[anchor=east, font=\scriptsize, text=gray!55!black] at (axis cs:72.5, 25.32) {Static XGBoost};
+    \node[anchor=north, font=\scriptsize, text=gray!55!black] at (axis cs:77.8, 25.88) {Static DLinear};
+    \node[anchor=west, font=\scriptsize, text=gray!55!black] at (axis cs:76.0, 28.32) {Static PatchTST};
+    \node[anchor=east, font=\scriptsize, text=gray!55!black] at (axis cs:73.5, 29.42) {Static TimeXer};
+    \node[anchor=east, font=\scriptsize, text=gray!55!black] at (axis cs:69.2, 28.92) {Static MLP};
+    \node[anchor=east, font=\scriptsize, text=gray!55!black] at (axis cs:73.1, 27.14) {DualTimesField (GlobalZ)};
+
+    % Parameter Layer Only (Roll-WGBDT) -> + LS-ACI (under-coverage fixed!)
+    \addplot[only marks, mark=square*, mark size=3.0pt, color=r1Red] coordinates {(69.3, 23.02)};
+    \addplot[only marks, mark=diamond*, mark size=3.4pt, color=r12Orange] coordinates {(78.4, 23.01)};
+    \draw[->, >=stealth, r12Orange, line width=1.4pt] (axis cs:69.85, 23.02) -- (axis cs:77.85, 23.01);
+    \node[anchor=north, font=\bfseries\scriptsize, text=r1Red]
+        at (axis cs:69.3, 22.72) {\texttt{Roll-WGBDT} only (69.3\%)};
+    \node[anchor=north east, font=\bfseries\scriptsize, text=r12Orange]
+        at (axis cs:79.4, 22.72) {\texttt{+LS-ACI} (78.4\%)};
+    \node[anchor=south, font=\itshape\fontsize{6.8}{7.5}\selectfont, text=r12Orange]
+        at (axis cs:73.8, 23.10) {+LS-ACI widens (+9.1\%)};
+
+    % Representation Layer Only (RobustAnchorNorm) -> + LS-ACI (over-coverage tightened!)
+    \addplot[only marks, mark=triangle*, mark size=3.4pt, color=neuralBlue] coordinates {(84.8, 26.11)};
+    \addplot[only marks, mark=triangle*, mark options={rotate=180}, mark size=3.4pt, color=r32Blue] coordinates {(82.0, 25.46)};
+    \draw[->, >=stealth, r32Blue, line width=1.4pt] (axis cs:84.45, 26.00) -- (axis cs:82.35, 25.56);
+    \node[anchor=south, font=\bfseries\scriptsize, text=neuralBlue, align=center]
+        at (axis cs:85.1, 26.32) {\texttt{DualField+RobustAnchorNorm}\\only (84.8\%)};
+    \node[anchor=north west, font=\bfseries\scriptsize, text=r32Blue]
+        at (axis cs:81.9, 25.25) {\texttt{+LS-ACI} (82.0\%, QS $-$0.65)};
+
+    % DLinear + RobustAnchorNorm + LS-ACI
+    \addplot[only marks, mark=pentagon*, mark size=3.0pt, color=r32Blue!80!black] coordinates {(81.5, 25.07)};
+    \node[anchor=east, font=\fontsize{6.6}{7.2}\selectfont, text=r32Blue!80!black]
+        at (axis cs:81.0, 24.95) {\texttt{DLinear+R3+LS-ACI}};
+
+    % Unified (All 3 Orthogonal Layers) bullseye cluster
+    \addplot[only marks, mark=star, mark size=5.2pt, color=oursGreen, line width=1.1pt]
+        coordinates {(80.7, 23.11) (81.2, 23.19) (80.3, 23.22)};
+    \node[anchor=west, font=\bfseries\scriptsize, text=oursGreen, align=left]
+        at (axis cs:81.8, 23.20) {\texttt{Unified (All 3 Layers)}\\QS 23.11--23.22\\Cov 80.3--81.2\%};
+\end{axis}
+\end{tikzpicture}
+\end{document}

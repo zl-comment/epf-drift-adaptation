@@ -1,0 +1,49 @@
+\section{相关工作（Related Work）}
+\label{sec:related_work}
+
+本文关注一个比单次预测精度更实际的问题：当市场状态变化、价格出现尖峰且真实值延迟到达时，概率预测能否继续保持可靠。相关研究已经分别从概率预测、输入缩放、模型更新和区间校准四个方向给出解决方案，但这些方案通常各自处理一个环节，缺少对完整预测流程的统一考察。表~\ref{tab:related_positioning} 汇总了本章讨论的各类代表性方法，从抗尖峰表征与物理锚定、参数层漂移自适应、24 小时延迟非对称双向校准、零尾部失控以及跨状态排名一致性五个维度对比本文框架与现有工作。不同于针对单一骨干网络的改进，本文把表征缩放、参数滚动更新与延迟非对称校准解耦为三个可单独使用、也可叠加的模块，构成三层正交抗漂移自适应框架，并以可审计的公平评估协议作为实证基础。
+
+\begin{table}[t]
+    \centering
+    \caption{本文三层正交框架与第~2~节所讨论各类概率电价预测及抗漂移方法的定位对比。符号说明：$\checkmark$ 完整支持，$\circ$ 部分支持，-- 未支持。}
+    \label{tab:related_positioning}
+    \renewcommand{\arraystretch}{1.18}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        方法范式与代表文献 & 抗尖峰表征 & 参数层漂移 & 24h 延迟非对称 & 零尾部 & 跨状态 \\
+        & 与物理锚定 & 自适应 & 双向校准 & 失控 & 排名一致 \\
+        \midrule
+        静态线性与分位平均（\texttt{QRA}, \texttt{FQRA}, \texttt{LEAR}~\cite{nowotarski2015qra,maciejowska2016fqra,lago2021forecasting}） & $\circ$ & -- & -- & $\checkmark$ & -- \\
+        静态树集成（\texttt{LightGBM}, \texttt{XGBoost}, 随机森林~\cite{ke2017lightgbm,chen2016xgboost,breiman2001random}） & $\circ$ & -- & -- & $\checkmark$ & -- \\
+        分布网络与大语言模型（\texttt{DDNN-JSU}, \texttt{RE-Price}~\cite{marcjasz2023distributional,chen2026reasoning}） & $\circ$ & -- & -- & $\checkmark$ & -- \\
+        静态深度时序与神经场（\texttt{DLinear}, \texttt{PatchTST}, \texttt{DualTimesField} 等~\cite{zeng2023transformers,nie2023time,wang2024timexer,wu2023timesnet,liu2024itransformer,yemets2025gatets,zhang2026dualtimesfield}） & -- & -- & -- & $\checkmark$ & -- \\
+        分布偏移归一化（\texttt{RevIN}, 非平稳 Transformer, \texttt{Dish-TS}~\cite{kim2022reversible,liu2022nonstationary,fan2023dishts}） & -- & -- & -- & $\circ$ & $\circ$ \\
+        漂移适应与短窗滚动（\texttt{ADWIN}, \texttt{Rolling-LEAR+CP}~\cite{gama2014survey,lu2019drift,bifet2007adwin,lago2021forecasting}） & $\circ$ & $\checkmark$ & $\circ$ & -- & -- \\
+        共形校准与残差后处理（\texttt{CQR}, \texttt{ACI}, \texttt{AgACI} 等~\cite{vovk2005algorithmic,lei2018distributionfree,romano2019conformalized,angelopoulos2023conformal,gibbs2021adaptive,zaffran2022adaptive,lipiecki2025postforecasts,lebedev2026uncertainty}） & -- & -- & $\circ$ & $\checkmark$ & $\circ$ \\
+        \midrule
+        \textbf{本文框架（\texttt{RobustAnchorNorm} + \texttt{Roll-WGBDT} + \texttt{LS-ACI}）} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{概率电价预测与公平评估基准}
+\label{subsec:rw_epf}
+
+早期电价预测主要给出一个点值，后来逐渐转向同时给出多个分位数或区间，以表达未来价格的不确定性~\cite{weron2014electricity,nowotarski2018recent,hongfan2016probabilistic}。这类方法覆盖了统计模型、正则化线性模型、梯度提升树、分布神经网络和深度时序网络，评价通常采用分位损失、分位评分与区间覆盖率。这一路线的代表工作包括：分位回归平均（QRA）~\cite{nowotarski2015qra} 及其因子化扩展 FQRA~\cite{maciejowska2016fqra}；正则化线性模型 \texttt{LEAR}~\cite{lago2021forecasting}（在回归中加入惩罚项以在高维下保持稳健）；直接参数化偏态重尾分布的分布神经网络 \texttt{DDNN-JSU}~\cite{marcjasz2023distributional}；以分位损失训练的树集成，即梯度提升~\cite{ke2017lightgbm,chen2016xgboost}与随机森林~\cite{breiman2001random}；以及 \texttt{DLinear}~\cite{zeng2023transformers}、\texttt{PatchTST}~\cite{nie2023time}、\texttt{TimeXer}~\cite{wang2024timexer}、\texttt{TimesNet}~\cite{wu2023timesnet}、\texttt{iTransformer}~\cite{liu2024itransformer}、\texttt{GateTS}~\cite{yemets2025gatets} 等通用深度时序架构；近期 \emph{Applied Energy} 上的最新进展进一步聚焦于极端异常值、负电价与多源信息融合：例如，Chen 等人~\cite{chen2025outlier} 提出异常值自适应的无交叉分位预测方法，Loizidis 等人~\cite{loizidis2025negative} 结合概率神经网络分类与自助法极限学习机专门强化日前负电价预测，Mascarenhas 等人~\cite{mascarenhas2026crossborder} 利用异步跨区市场数据改进欧洲日前电价精度，\texttt{RE-Price}~\cite{chen2026reasoning} 则用参数高效微调的大语言模型融合新闻文本做概率预测。此外，连续时间隐式神经场方法（如 \texttt{DualTimesField}~\cite{zhang2026dualtimesfield}）通过将时间序列分解为平滑趋势与稀疏事件提升了信号重建与插值保真度；本文将这类非预测原生架构纳入异构底座，用于检验框架的跨范式即插即用能力。已有比较研究表明，点预测误差较低并不意味着预测区间可靠~\cite{lebedev2026uncertainty,lipiecki2025postforecasts}。
+
+\subsection{深度预测中的分布偏移归一化}
+\label{subsec:rw_norm}
+
+深度时序模型通常先对输入做缩放。全局均值和标准差在跨年价格水平变化时容易失效，可逆实例归一化 \texttt{RevIN}~\cite{kim2022reversible} 等方法因而改用窗口内统计量，相关研究还引入去平稳因子或双系数网络~\cite{liu2022nonstationary,fan2023dishts}。但鲁棒统计的经典结论早已表明：中位数与四分位距对个别异常值的容忍能力远高于均值与标准差~\cite{huber1981robust,maronna2006robust}——现货电价的 72 小时窗口内只要出现一个接近市场上限的尖峰，基于标准差的局部归一化就会把窗口内正常时段的日内波动压缩到接近零。在电价预处理侧，近期研究也尝试通过尖峰滤波策略改善样本外精度~\cite{cerasa2025filtering}，但硬截断或平滑滤波往往改变了原始目标分布，且仍未利用预测起点前已公布的预调度价格先验。本文的 \texttt{RobustAnchorNorm} 针对这两个缺口，以中位数和四分位距确定抗尖峰局部尺度，再用预调度价格提供水平锚点并让网络学习残差，既保留原始价格空间还原能力，又不增加任何可学习参数。
+
+\subsection{概念漂移下的滚动参数更新}
+\label{subsec:rw_drift}
+
+电力批发市场同时经历缓慢漂移与突变切换~\cite{gama2014survey}，流学习领域为此发展了漂移检测与自适应窗口等机制~\cite{lu2019drift,bifet2007adwin}。电价预测的经典应对是周期性滚动重训，以 \texttt{Rolling-LEAR}~\cite{lago2021forecasting} 为代表。但滚动重训面临“记新忘旧”与线性外推失控的两难：训练窗口越短越能跟上近期价格水平，却容易稀释罕见尖峰样本；即便采用遵循 Lago 等人~\cite{lago2021forecasting} 配方的双窗（84 天与 365 天）滚动 \texttt{Rolling-LEAR+CP}（每 7 天重训、窗口内重拟合中位数/MAD \texttt{asinh} 变换并叠加 56 天样本外残差共形校准），线性模型在 \texttt{asinh} 空间的外推经 $\sinh$ 逆变换指数放大后，依然在测试集出现 26 次突破市场上限的预测失控；同时，24 小时前瞻滚动预测还必须严格遵守 $t - 24\text{h}$ 的观测延迟。本文参数层的 \texttt{Roll-WGBDT} 以两年长窗、快慢双衰减权重与最低底权做因果滚动重拟合，兼顾漂移追踪与尾部记忆。
+
+\subsection{延迟反馈下的在线共形校准}
+\label{subsec:rw_conformal}
+
+共形预测是一类不依赖分布假设的区间校准方法：只要数据可交换，就能给出带有限样本保证的覆盖率~\cite{vovk2005algorithmic,lei2018distributionfree}；共形分位回归 \texttt{CQR}~\cite{romano2019conformalized} 将其拓展到异方差分位估计~\cite{angelopoulos2023conformal}。时间序列在分布偏移下不再可交换，自适应共形推断 \texttt{ACI}~\cite{gibbs2021adaptive} 引入覆盖偏差的在线梯度更新，\texttt{AgACI}~\cite{zaffran2022adaptive} 在日前电价上验证了其有效性，电价后处理工具包~\cite{lipiecki2025postforecasts} 则在点预测之上做滚动残差共形化。但将它们直接用于多状态日前电价仍面临三项局限：多数方法默认每一步都能立刻看到真实值，而日前预测要等 24 小时；对称加宽或单一缩放无法适应正负价之间的强不对称；只平移预测中心、无法调节区间宽度。本文推理层的 \texttt{LS-ACI} 在严格 $t - 24\text{h}$ 约束下把中位数位置修正与上下尾独立缩放分开处理，全程无需重训。

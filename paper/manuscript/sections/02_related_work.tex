@@ -1,0 +1,62 @@
+\section{Related Work}
+\label{sec:related_work}
+
+Our work sits at the intersection of four research streams: probabilistic electricity price forecasting and evaluation protocols, concept-drift adaptation in parametric and tree-based forecasters, distribution-shift normalization in deep time-series models, and online conformal uncertainty calibration. We review each stream below and summarize how existing approaches leave critical gaps under multi-regime, heavy-tailed, 24-hour-lagged electricity markets.
+
+\subsection{Probabilistic Electricity Price Forecasting and Benchmarking}
+\label{subsec:rw_epf}
+
+Early electricity price forecasting (EPF) studies focused predominantly on point predictions using autoregressive exogenous models and shallow neural networks~\cite{weron2014electricity}. As renewable penetration increased price volatility and negative-price frequency, the field shifted toward probabilistic EPF---producing predictive quantiles, prediction intervals, or full densities evaluated via proper scoring rules such as pinball loss and Quantile Score (QS) alongside empirical coverage~\cite{nowotarski2018recent}.
+
+In modern day-ahead EPF, four major model families compete: (i)~regularized econometric models such as Lasso-Estimated AutoRegressive (\texttt{LEAR})~\cite{lago2021forecasting}; (ii)~distributional neural networks that directly parameterize skewed heavy-tailed densities such as Johnson's $S_U$ (\texttt{DDNN-JSU})~\cite{marcjasz2023distributional}; (iii)~gradient-boosted decision trees (\texttt{LightGBM}~\cite{ke2017lightgbm}, \texttt{XGBoost}~\cite{chen2016xgboost}) trained with quantile objectives; and (iv)~general-purpose deep time-series architectures including decomposition linear networks (\texttt{DLinear}~\cite{zeng2023transformers}), patched Transformers (\texttt{PatchTST}~\cite{nie2023time}), exogenous-aware Transformers (\texttt{TimeXer}~\cite{wang2024timexer}), and routed mixture-of-experts (\texttt{GateTS}~\cite{yemets2025gatets}). Recent uncertainty quantification comparisons~\cite{lebedev2026uncertainty,lipiecki2025postforecasts} further highlight that point-prediction accuracy does not guarantee reliable interval coverage.
+
+Despite influential benchmarking guidelines~\cite{lago2021forecasting}, fair comparison across regimes remains fragile in practice. Published studies frequently mix static models trained on fixed histories with rolling models that ingest recent realizations, transfer hyperparameters tuned on one market to another without equal-budget search, or silently clip or omit diverging baselines. Crucially, few benchmarks stress-test models across multiple distinct market regimes (calm, energy crisis, and post-crisis negative-price expansion) under a strictly audited single-shot blind test. Our \texttt{fair-baselines-v1} protocol directly addresses these methodological gaps.
+
+\subsection{Concept Drift Adaptation and Rolling Parameter Recalibration}
+\label{subsec:rw_drift}
+
+Wholesale electricity markets exhibit both gradual drift (evolving solar/wind capacity and demand elasticity) and abrupt regime shifts (fuel shocks, generator outages, and market-rule changes)~\cite{gama2014survey}. The canonical EPF response is periodic rolling-window retraining, exemplified by \texttt{Rolling-LEAR}~\cite{lago2021forecasting}, which refits regularized linear models on recent windows (e.g., 84--365 days) and recalibrates intervals on recent out-of-sample residuals.
+
+However, rolling recalibration faces a fundamental \emph{adaptivity--tail-support dilemma}. Static models retain long-term rare-event history but suffer severe parameter staleness during crisis shifts, whereas short-window rolling models react quickly to level changes yet discard scarce extreme-spike observations needed to constrain upper quantiles (e.g., 90\%--95\%) and high-leverage exogenous weights. As our empirical diagnostics demonstrate, naive window truncation degrades tree accuracy under crisis shifts, while 7-day rolling \texttt{LEAR+CP} suffers millions-of-dollars extrapolations above the AEMO market cap even when optimization fully converges. Furthermore, day-ahead multi-horizon rolling pipelines must strictly enforce the 24-hour label maturity boundary ($t - 24\text{h}$) so that incomplete intraday targets never leak into refit windows. Our parameter-layer \texttt{Roll-WGBDT} resolves this dilemma by retaining a two-year seasonal window with a hard minimum-weight floor ($w_{\min}=0.05$) combined with a dual-timescale slow/fast exponential kernel under strictly causal 42-day refits.
+
+\subsection{Distribution-Shift Normalization and Physical Anchoring in Deep Forecasting}
+\label{subsec:rw_norm}
+
+Deep time-series models trained with static global Z-score standardization degrade sharply when test-period price levels and variances drift outside the training distribution. To mitigate non-stationarity, reversible instance normalization (\texttt{RevIN}~\cite{kim2022reversible}) normalizes each lookback window by its local mean and standard deviation before forecasting and inverts the transform afterward. Subsequent methods such as Non-stationary Transformers~\cite{liu2022nonstationary} and \texttt{Dish-TS}~\cite{fan2023dishts} further address over-stationarization and input--horizon distribution discrepancy via learned de-stationary factors or dual coefficient networks.
+
+While effective on smooth benchmark datasets (e.g., weather, traffic, or transformer load), mean/standard-deviation instance normalization breaks down in heavy-tailed electricity spot markets. A single $\$15{,}000$/MWh spike inside a 72-hour lookback window inflates the local sample standard deviation by an order of magnitude, compressing the remaining 71 hours of normal intraday price structure toward zero and destabilizing gradients. Moreover, generic time-series normalizers treat the target series purely endogenously, ignoring leak-free physical market signals such as system-operator predispatch clearing prices (\texttt{predispatch\_rrp}) that already encode known next-day supply--demand shifts. Our representation-layer \texttt{RobustAnchorNorm} overcomes both limitations without adding model parameters, combining 72-hour causal median and training-clipped IQR scaling with a bounded predispatch residual anchor and smooth piecewise linear--\texttt{arcsinh} tail compression.
+
+\subsection{Conformal Prediction and Online Uncertainty Calibration Under Lagged Feedback}
+\label{subsec:rw_conformal}
+
+Conformal prediction provides distribution-free finite-sample coverage guarantees under exchangeability~\cite{lei2018distributionfree}, and Conformalized Quantile Regression (\texttt{CQR})~\cite{romano2019conformalized} extends this framework to heteroscedastic quantile estimators. Because time series violate exchangeability under distribution shift, Adaptive Conformal Inference (\texttt{ACI})~\cite{gibbs2021adaptive} introduces online gradient updates on the miscoverage level to track long-run nominal coverage, with subsequent time-series extensions such as \texttt{AgACI}~\cite{zaffran2022adaptive} specifically demonstrating its promise on day-ahead electricity prices. In parallel, EPF post-processing toolkits~\cite{lipiecki2025postforecasts} apply rolling residual conformalization on top of point forecasts.
+
+Nevertheless, applying standard online conformal methods to multi-regime day-ahead EPF exposes three practical limitations: (i)~many formulations assume immediate one-step feedback rather than enforcing the strict 24-hour full-window maturity lag required for joint 24-hour day-ahead issuance; (ii)~symmetric additive or single-scale adjustments ignore the extreme asymmetry between positive price caps ($+\$16{,}600$/MWh) and negative floors ($-\$1{,}000$/MWh), wasting lower-tail interval width; and (iii)~location-only rolling shifts (\texttt{R28}) correct median bias but cannot repair interval width, whereas single-layer tree and neural forecasters exhibit \emph{opposite} coverage biases (under-coverage vs.\ over-coverage). Our inference-layer \texttt{LS-ACI} addresses all three issues by decoupling causal 28-day median location correction from separate lower- and upper-tail log-scale online feedback under strict $t - 24\text{h}$ maturity, enabling zero-retraining bidirectional calibration and clean orthogonal fusion of tree and neural backbones.
+
+\subsection{Summary and Positioning}
+\label{subsec:rw_summary}
+
+Table~\ref{tab:related_positioning} contrasts our framework against representative EPF and drift-adaptation paradigms. Rather than competing at a single architectural level, our approach explicitly decouples parameter drift, representation level--scale distortion, and lagged asymmetric uncertainty into three orthogonal, composable layers backed by an auditable fair benchmark.
+
+\begin{table*}[t]
+    \centering
+    \caption{Positioning of the proposed orthogonal multi-layer framework relative to representative probabilistic EPF and drift-adaptation paradigms. Symbols: $\checkmark$ fully addressed, $\circ$ partially addressed, -- not addressed.}
+    \label{tab:related_positioning}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        Method Family & Param.\ Drift & Spike-Immune & 24h-Lagged Asym. & Zero Tail & Cross-Regime \\
+        & Adaptation & Representation & Calibration & Explosion & Consistency \\
+        \midrule
+        Static GBDT (\texttt{LightGBM}, \texttt{XGBoost}~\cite{ke2017lightgbm,chen2016xgboost}) & -- & $\circ$ & -- & $\checkmark$ & -- \\
+        Static Deep TSF (\texttt{DLinear}, \texttt{PatchTST}, \texttt{TimeXer}~\cite{zeng2023transformers,nie2023time,wang2024timexer}) & -- & -- & -- & $\checkmark$ & -- \\
+        Distributional NN (\texttt{DDNN-JSU}~\cite{marcjasz2023distributional}) & -- & $\circ$ & -- & $\checkmark$ & -- \\
+        Instance Norm (\texttt{RevIN}, \texttt{Dish-TS}~\cite{kim2022reversible,fan2023dishts}) & -- & -- & -- & $\circ$ & $\circ$ \\
+        Short-Window Rolling (\texttt{Rolling-LEAR+CP}~\cite{lago2021forecasting}) & $\checkmark$ & $\circ$ & $\circ$ & -- & -- \\
+        Online Conformal (\texttt{CQR}, \texttt{ACI}, \texttt{AgACI}~\cite{romano2019conformalized,gibbs2021adaptive,zaffran2022adaptive}) & -- & -- & $\circ$ & $\checkmark$ & $\circ$ \\
+        \midrule
+        \textbf{Proposed (\texttt{Roll-WGBDT} + \texttt{RobustAnchorNorm} + \texttt{LS-ACI})} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}

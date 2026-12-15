@@ -1,0 +1,75 @@
+% Applied Energy (Elsevier) submission template
+% Toggle between submission preprint and print-preview double-column:
+\documentclass[preprint,12pt]{elsarticle}
+% \documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\journal{Applied Energy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Orthogonal Multi-Layer Drift Adaptation for Multi-Regime Probabilistic Electricity Price Forecasting}
+
+%% Authors (replace placeholders with real author metadata before submission)
+\author[inst1]{Author One\corref{cor1}}
+\ead{author1@institution.edu}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[inst1]{organization={Department / Institution},
+            city={City},
+            country={Country}}
+
+\begin{abstract}
+Probabilistic day-ahead electricity price forecasting (EPF) in high-renewable wholesale markets is governed by three coupled operational challenges: severe cross-year regime shifts, heavy-tailed asymmetric price spikes, and an unavoidable 24-hour label maturity lag between forecast issuance and full day-ahead realization. Under a strictly leak-free, equal-budget benchmark spanning ten years of hourly Australian National Electricity Market (AEMO) data across NSW1, QLD1, and TAS1, we expose a striking \emph{cross-regime rank reversal}: gradient-boosted trees dominate post-crisis test periods yet collapse under crisis regime shifts, whereas neural forecasters rank highest during the 2022 energy crisis yet underperform in 2023--2024, and classical short-window rolling recalibration suffers catastrophic tail extrapolations exceeding the market price cap. We trace these failures to three orthogonal error mechanisms---concept drift versus tail-support loss in model parameters, level--scale distortion and spike contamination in input--target representations, and 24-hour-lagged asymmetric uncertainty miscalibration at inference---and propose a model-agnostic, three-layer orthogonal drift adaptation framework. Across three heterogeneous neural backbones and gradient-boosted trees on a strictly single-shot 2023--2024 blind test, the framework eliminates all out-of-cap explosions, reduces neural MAE by 7.1--7.5~AUD/MWh, lowers macro quantile score to 23.01--23.19 (versus 24.01 for the best static baseline and 30.05 for rolling LEAR+CP), and maintains nominal 80\%/90\% coverage across calm, crisis, and post-crisis regimes.
+\end{abstract}
+
+%% Applied Energy mandatory Highlights (3-5 bullet points, max 85 chars each)
+\begin{highlights}
+\item Expose cross-regime rank reversal and tail explosion on a 10-year AEMO benchmark.
+\item RobustAnchorNorm cuts neural MAE by 7.1--7.5 AUD/MWh via median/IQR and anchoring.
+\item Dual-decay rolling GBDT with history floor tracks drift with zero cap explosions.
+\item 24h-lagged asymmetric LS-ACI fixes under- and over-coverage without retraining.
+\item Open-source leak-free protocol with SHA256-frozen HPO and 122 causal unit tests.
+\end{highlights}
+
+\begin{keyword}
+Probabilistic electricity price forecasting \sep
+Concept drift adaptation \sep
+Online conformal prediction \sep
+Robust normalization \sep
+Multi-regime electricity markets \sep
+Australian National Electricity Market (AEMO)
+\end{keyword}
+
+\end{frontmatter}
+
+%% Main sections
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+
+% Placeholder sections for subsequent drafting:
+% \input{sections/03_problem_and_benchmark}
+% \input{sections/04_methodology}
+% \input{sections/05_experiments}
+% \input{sections/06_conclusion}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

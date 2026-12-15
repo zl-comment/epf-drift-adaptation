@@ -1,0 +1,80 @@
+% Applied Energy (Elsevier) 中文定稿版（先定稿中文，再同步英文）
+\documentclass[preprint,12pt]{elsarticle}
+\emergencystretch=3em  % 缓解中英混排与长公式导致的行溢出
+
+\usepackage[UTF8,heading=false,fontset=fandol]{ctex}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+
+\journal{Applied Energy（中文定稿版）}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{面向多市场状态概率电价预测的三层正交抗漂移自适应框架}
+
+%% 作者占位（投稿前替换为真实作者信息）
+\author[inst1]{第一作者\corref{cor1}}
+\ead{author1@institution.edu}
+\cortext[cor1]{通讯作者。}
+
+\affiliation[inst1]{organization={院系 / 单位},
+            city={城市},
+            country={国家}}
+
+\begin{abstract}
+随着高比例可再生能源接入，电力批发市场的 24 小时前瞻概率电价预测面临显著的非平稳挑战。以澳大利亚国家电力市场（AEMO，实时能量市场）三个区域 2015--2024 年小时级数据为例，市场在十年间先后经历了平稳期（2021 年）、伴随 2022 年 6 月市场暂停与行政限价的能源危机高价期（2022 年），以及危机后价格回落与午间光伏负电价扩张并存的新阶段（2023--2024 年）；同时，电价伴随正负高度不对称的极端尖峰，且 24 小时前瞻滚动预测存在 24 小时后才能观测到完整真实电价的延迟约束。在统一防泄露、等预算调参的公平评估基准下，这种跨年份市场演变在开发评估期与正式评估期之间引发了显著的\textbf{模型排名反转}：在 2022 年能源危机评估期排名领先的深度神经网络，进入 2023--2024 年测试集后表现大幅下滑；相反，在 2022 年评估期落后的梯度提升树却在测试集跃居前列；而经典的双窗滚动重训方法（\texttt{Rolling-LEAR+CP}，即便采用窗口内 \texttt{asinh} 变换）虽在 2022 年表现稳健，却在测试集多次出现突破市场价格上限参考阈值的预测失控。进一步诊断表明，上述失效源于预测流程中三个彼此独立的环节：（1）数据缩放易受跨年电价水平变化与单个极端尖峰干扰；（2）模型参数难以兼顾近期变化与历史极端样本；（3）预测区间在 24 小时观测延迟与正负价不对称下难以保持准确覆盖。为此，本文提出一套面向异构模型的\textbf{三层正交抗漂移框架}，按误差机理在三个解耦环节分别部署适配模块：在\textbf{表征层}，为异构神经底座加入零额外参数的鲁棒缩放与锚定（\texttt{RobustAnchorNorm}），用局部中位数和四分位距替代易受尖峰拉偏的均值/标准差，并以调度机构公开的预调度电价为基准让网络专注学习残差；在\textbf{参数层}，面向分位梯度提升树设计周期滚动更新策略（\texttt{Roll-WGBDT}），用快慢双衰减权重跟进近期变化，同时为长期历史保留最低权重以留住极端样本；在\textbf{推理层}，设计模型无关的在线共形校准器（\texttt{LS-ACI}），严格依据 24 小时前已实现的误差分别微调中位数偏移与上下尾宽度，无需重训即可双向修正欠覆盖与过覆盖，并在输出端融合两类异构模型。在 2023--2024 年测试集的一次性评估中，该框架未出现超市场上限参考阈值（$\$16{,}600$/MWh）的异常预测（0 例，而经典滚动基线出现 26 例），将三类异构神经模型的平均绝对误差（MAE）一致降低 7.1--7.5~AUD/MWh，将三地区宏平均分位评分（QS，越低越准）在单模型滚动树（\texttt{Roll-WGBDT+LS-ACI}）上降至 23.01、在三层融合（\texttt{Unified}）上保持在 23.11--23.22，并在平稳、能源危机及危机后多类市场状态下保持接近名义水平的 80\%/90\% 区间覆盖率。
+\end{abstract}
+
+%% Applied Energy 必选研究亮点（Highlights，与三层顺序完全统一）
+\begin{highlights}
+\item 在 10 年 AEMO 公平评估基准下揭示开发期与测试期的模型排名反转及滚动尾部失控。
+\item 表征层 \texttt{RobustAnchorNorm} 以中位数/IQR 缩放与预调度锚定，将神经 MAE 降低 7.1--7.5~AUD/MWh。
+\item 参数层 \texttt{Roll-WGBDT} 结合快慢双衰减与历史底权，追踪漂移且测试集 0 例超上限异常。
+\item 推理层 24 小时延迟非对称 \texttt{LS-ACI} 无需重训即可双向修正欠覆盖与过覆盖。
+\item 开源带加密超参冻结校验与自动化防泄露审计的公平电价评估协议。
+\end{highlights}
+
+\begin{keyword}
+概率电价预测 \sep
+概念漂移自适应 \sep
+在线共形预测 \sep
+鲁棒归一化 \sep
+多市场状态 \sep
+澳大利亚国家电力市场（AEMO）
+\end{keyword}
+
+\end{frontmatter}
+
+%% 正文章节
+\input{sections/01_introduction_zh}
+\input{sections/02_related_work_zh}
+\input{sections/03_problem_benchmark_zh}
+\input{sections/04_methodology_zh}
+\input{sections/05_experiments_zh}
+\input{sections/06_conclusion_zh}
+
+\appendix
+\input{sections/appendix_bootstrap_zh}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

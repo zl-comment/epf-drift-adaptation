@@ -1,0 +1,194 @@
+\section{实验结果与分析（Experiments and Results）}\label{sec:experiments}
+
+\subsection{实验设置与评估口径}\label{subsec:exp_setup}
+
+为便于查阅，表~\ref{tab:exp_setup} 汇总了本文的数据范围、阶段划分、评估规模、随机种子及主辅评价指标，其余协议细节沿用第~3.3~节。
+
+\begin{table}[t]
+    \centering
+    \caption{实验数据、评估协议与评价指标设置汇总。}
+    \label{tab:exp_setup}
+    \renewcommand{\arraystretch}{1.15}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{ll}
+        \toprule
+        配置项 & 实验设定 \\
+        \midrule
+        数据集与覆盖区域 & 澳大利亚国家电力市场（AEMO）\texttt{NSW1}、\texttt{QLD1}、\texttt{TAS1}，2015--2024 年小时级数据 \\
+        时间阶段划分 & 训练期（2015--2021）、调参验证期（2022 上半年）、危机评估期（2022 下半年）、正式评估期（2023--2024） \\
+        正式评估样本规模 & 每地区 $17{,}521$ 个对齐起点 $\times$ 24 小时视界，所有方法逐条样本严格对齐 \\
+        超参锁定与随机种子 & 2023 年前开发期锁定全部超参；正式评估期以 3 个随机种子（2026、2027、2028）一次性评估 \\
+        信息分档与防泄露 & 沿用第~3.3~节 Tier~1--Tier~3 三档划分；配套 122 项自动化防泄露检查 \\
+        评分空间与聚合口径 & 原始 AUD/MWh 价格空间；单种子内三地区等权宏平均，最终报告 3 种子均值 $\pm$ 标准差 \\
+        主要评价指标 & 五分位（$[0.05,0.10,0.50,0.90,0.95]$）平均分位评分 $\text{QS} = 2\times\text{mean pinball}$（越低越准） \\
+        辅助评价指标 & 中位数 MAE、合并 RMSE、80\%/90\% 区间覆盖率与宽度（W80/W90）、超市场上限（$>\$16{,}600$/MWh）异常格数 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{对比基线体系}\label{subsec:exp_baselines}
+
+对比基线由 10 类代表性方法组成（表~\ref{tab:problem_baselines}）。除固定配方的滚动基线外，\textbf{所有静态基线均经第~3.3~节的等预算选型流程确定设置}，输出五个固定分位并归入 Tier~1 实验基底。
+
+\begin{table}[t]
+    \centering
+    \caption{对比基线与外部异构底座的类别、文献来源及所属实验基底。}
+    \label{tab:problem_baselines}
+    \renewcommand{\arraystretch}{1.15}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lll}
+        \toprule
+        方法类别 & 代表方法与文献 & 所属实验基底 \\
+        \midrule
+        线性与分布模型 & \texttt{LEAR/Lasso}~\cite{lago2021forecasting}、\texttt{DDNN-JSU}~\cite{marcjasz2023distributional} & Tier 1（静态预测） \\
+        梯度提升树 & \texttt{LightGBM}~\cite{ke2017lightgbm}、\texttt{XGBoost}~\cite{chen2016xgboost} & Tier 1（静态预测） \\
+        深度时序网络 & \texttt{Linear}/\texttt{DLinear}~\cite{zeng2023transformers}、\texttt{PatchTST}~\cite{nie2023time}、\texttt{TimeXer}~\cite{wang2024timexer}、\texttt{GateTS}~\cite{yemets2025gatets}、\texttt{MLP} & Tier 1（静态预测） \\
+        滚动再校准 & \texttt{Rolling-LEAR+CP}~\cite{lago2021forecasting}（84/365 天双窗、7 天重训、窗口内 \texttt{asinh} + 56 天 CP） & Tier 3（滚动 + 在线校准） \\
+        外部异构神经场 & \texttt{DualTimesField}~\cite{zhang2026dualtimesfield}（原生连续时间重建，\texttt{GlobalZ} 静态输入） & Tier 1--3 跨范式对照 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+为确保所有模型在完全相同的特征边界下公平竞争，单变量原生深度架构（\texttt{DLinear}、\texttt{PatchTST}）均通过统一的残差外生特征适配器（\texttt{KnownInputAdapter}）接入全部历史外生变量与未来 24 小时公开协变量（含预调度电价、互联线计划、PASA 备用裕度及日历特征），输出五分位预测；此外，\texttt{PatchTST} 基线本身已内置可逆实例归一化 \texttt{RevIN}~\cite{kim2022reversible}，因此 \texttt{PatchTST} 与 \texttt{PatchTST + RobustAnchorNorm} 构成了同底座、同外生输入下 \texttt{RevIN} 与 \texttt{RobustAnchorNorm} 的直接实证对照。两类特殊对照的定位如下：（1）\texttt{DualTimesField}~\cite{zhang2026dualtimesfield} 原生面向连续时间序列重建与插值，其“平滑趋势场 + 稀疏事件场”分解与电价尖峰特征高度契合；本文将其作为第三类异构神经底座（与 \texttt{DLinear}、\texttt{PatchTST} 并列，不参与基线同台选型，表中简写 \texttt{DualField}），依次置于 Tier~1--3 三种实验基底下，专门检验本文框架向非预测原生架构迁移时的通用增益。（2）\texttt{Rolling-LEAR+CP}~\cite{lago2021forecasting} 严格遵循 Lago 等人的经典滚动配方：采用 84 天与 365 天双历史窗口集成、每 7 天按因果边界重训一次 Lasso、在每个滚动窗口内独立重拟合中位数/MAD \texttt{asinh} 方差稳定变换（同时映射历史电价、预调度价格与目标值），并用过去 56 天的滚动样本外残差在 \texttt{asinh} 空间做共形区间校准（逆变换前限幅于 $[-12,12]$）；因其在评估期定期重训并利用近期电价，归入 Tier~3 实验基底与本文滚动及融合方法直接对照。
+
+\subsection{主实验结果：与全部基线的跨状态同台对比}\label{subsec:exp_main}
+
+表~\ref{tab:main_comparison} 将全部对比基线、外部神经对照与本文框架置于同一评估口径下，覆盖平稳期、危机评估期与正式评估期。
+\begin{table*}[t]\centering
+\caption{三种实验基底下的多市场状态主对比结果（AEMO 三地区等权宏平均 $\pm$ 标准差）。平稳期（2021 年）与危机评估期（2022 年下半年）用于检验跨状态稳健性（“---”表示未在对应阶段单独回测）；正式评估期（2023--2024 年）报告 3 次独立随机运行的一次性评估结果。每列\textbf{粗体}标出全场最优值（覆盖率以最贴近名义 80\%/90\% 为优），\underline{下划线}标出各实验基底组内最优值。}\label{tab:main_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}\toprule
+分组 & 方法 & 平稳期 (2021) & 危机评估期 (2022 下半年) & \textbf{正式评估期 (2023--2024)} & \textbf{正式评估期 MAE} & \textbf{正式评估期 80\%/90\%} & 超上限 \\
+& & QS & QS $\pm$ SD & \textbf{QS $\pm$ SD} & $\pm$ SD & \textbf{覆盖率} & 异常格数 \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 1：静态预测组（评估前一次性训练，评估期参数与规则固定）}} \\
+静态最优树 & \texttt{LightGBM} & 20.28 & 38.59 $\pm$ 0.05 & \underline{24.01} $\pm$ 0.01 & \underline{37.06} $\pm$ 0.01 & 72.4\% / 84.9\% & 0 \\
+静态次优树 & \texttt{XGBoost} & --- & 39.51 $\pm$ 0.14 & 25.31 $\pm$ 0.03 & 38.42 $\pm$ 0.06 & 73.0\% / 85.9\% & 0 \\
+静态神经 & \texttt{DLinear} & --- & 36.57 $\pm$ 0.43 & 26.11 $\pm$ 0.21 & 44.46 $\pm$ 0.51 & 78.2\% / 90.2\% & 0 \\
+静态神经 & \texttt{Linear} & --- & 36.24 $\pm$ 0.24 & 26.29 $\pm$ 0.13 & 44.62 $\pm$ 0.56 & 78.8\% / 90.6\% & 0 \\
+静态神经 & \texttt{GateTS} & --- & 40.83 $\pm$ 0.46 & 27.12 $\pm$ 0.28 & 43.60 $\pm$ 1.14 & 75.2\% / 86.1\% & 0 \\
+外部神经场对照 & \texttt{DualTimesField\_GlobalZ} & 21.31 & 39.08 $\pm$ 1.79 & 27.14 $\pm$ 0.51 & 46.28 $\pm$ 1.20 & 73.6\% / 86.3\% & 0 \\
+静态神经 & \texttt{PatchTST} & --- & 34.38 $\pm$ 0.42 & 28.27 $\pm$ 0.41 & 46.07 $\pm$ 0.98 & 75.5\% / 87.7\% & 0 \\
+静态神经 & \texttt{MLP} & --- & 40.96 $\pm$ 0.48 & 28.92 $\pm$ 0.20 & 48.22 $\pm$ 0.75 & 69.7\% / 84.7\% & 0 \\
+静态神经 & \texttt{TimeXer} & --- & 34.16 $\pm$ 0.37 & 29.30 $\pm$ 0.18 & 46.33 $\pm$ 0.43 & 74.0\% / 86.2\% & 0 \\
+静态分布网 & \texttt{DDNN-JSU} & --- & 42.33 $\pm$ 0.53 & 31.74 $\pm$ 0.36 & 51.28 $\pm$ 0.58 & 57.9\% / 73.7\% & 0 \\
+\textbf{本文（仅表征层）} & \textbf{\texttt{DLinear + RobustAnchorNorm}} & \underline{19.87} & 31.83 $\pm$ 0.29 & 25.85 $\pm$ 0.28 & 37.40 $\pm$ 0.26 & 82.1\% / 90.0\% & 0 \\
+\textbf{本文（仅表征层）} & \textbf{\texttt{PatchTST + RobustAnchorNorm}} & 20.89 & 32.11 $\pm$ 0.39 & 25.99 $\pm$ 0.36 & 38.85 $\pm$ 0.19 & \textbf{80.1\% / 90.0\%} & 0 \\
+\textbf{本文（仅表征层）} & \textbf{\texttt{DualField + RobustAnchorNorm}} & 20.24 & \underline{31.79} $\pm$ 0.30 & 26.11 $\pm$ 0.10 & 38.75 $\pm$ 0.17 & 84.8\% / 93.2\% & 0 \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 2：静态底座 + 在线校准组（底座参数冻结，评估期仅做 24 小时滞后在线微调）}} \\
+静态树 + 本文推理层 & \texttt{LightGBM + LS-ACI} & --- & 33.29 $\pm$ 0.04 & \underline{23.96} $\pm$ 0.01 & \underline{36.64} $\pm$ 0.01 & 78.4\% / 88.7\% & 0 \\
+静态神经 + 本文推理层 & \texttt{DLinear + LS-ACI} & --- & 32.67 $\pm$ 0.30 & 25.41 $\pm$ 0.16 & 41.58 $\pm$ 0.20 & 79.5\% / 90.1\% & 0 \\
+\textbf{本文（表征 + 推理）} & \textbf{\texttt{DLinear + RobustAnchorNorm + LS-ACI}} & \underline{19.66} & 30.73 $\pm$ 0.31 & 25.07 $\pm$ 0.12 & 37.11 $\pm$ 0.23 & 81.5\% / 90.5\% & 0 \\
+\textbf{本文（表征 + 推理）} & \textbf{\texttt{DualField + RobustAnchorNorm + LS-ACI}} & 20.09 & \underline{30.25} $\pm$ 0.20 & 25.46 $\pm$ 0.03 & 38.47 $\pm$ 0.16 & 82.0\% / 91.4\% & 0 \\
+\textbf{本文（表征 + 推理）} & \textbf{\texttt{PatchTST + RobustAnchorNorm + LS-ACI}} & 20.63 & 30.99 $\pm$ 0.23 & 25.50 $\pm$ 0.13 & 38.40 $\pm$ 0.11 & \underline{80.5\% / 90.3\%} & 0 \\
+\midrule
+\multicolumn{8}{l}{\textit{Tier 3：定期滚动 + 在线校准组（按 24 小时因果边界定期重训并叠加在线校准）}} \\
+滚动基线 & \texttt{Rolling-LEAR+CP}（7 天重训 + CP） & --- & 34.38 $\pm$ 0.00 & 30.05 $\pm$ 0.00 & 45.07 $\pm$ 0.00 & 80.3\% / 89.8\% & \textbf{26（爆炸）} \\
+\textbf{本文（参数 + 推理）} & \textbf{\texttt{Roll-WGBDT + LS-ACI}} & 19.69 & 29.60 $\pm$ 0.03 & \textbf{23.01} $\pm$ 0.01 & \textbf{34.50} $\pm$ 0.01 & 78.4\% / 88.9\% & 0 \\
+\textbf{本文（三层融合）} & \textbf{\texttt{Unified (DLinear) + LS-ACI}} & \textbf{18.77} & 28.12 $\pm$ 0.14 & 23.11 $\pm$ 0.04 & 34.77 $\pm$ 0.05 & 80.7\% / 90.5\% & 0 \\
+\textbf{本文（三层融合）} & \textbf{\texttt{Unified (DualField) + LS-ACI}} & 18.95 & \textbf{27.72} $\pm$ 0.06 & 23.19 $\pm$ 0.02 & 35.15 $\pm$ 0.06 & 81.2\% / 91.1\% & 0 \\
+\textbf{本文（三层融合）} & \textbf{\texttt{Unified (PatchTST) + LS-ACI}} & 19.14 & 28.11 $\pm$ 0.15 & 23.22 $\pm$ 0.07 & 35.23 $\pm$ 0.05 & \underline{80.3\% / 90.4\%} & 0 \\
+\bottomrule\end{tabular}%
+}
+\end{table*}
+
+表~\ref{tab:main_comparison} 的总体结论是：三层框架同时改善了点预测、区间覆盖与跨状态稳定性。Tier 1 内，仅把 \texttt{RobustAnchorNorm} 套在三类深度底座上，正式评估期 MAE 就分别从 $44.46$、$46.07$、$46.28$ 降至 $37.40$、$38.85$、$38.75$，一致降低 \textbf{7.1--7.5~AUD/MWh}；危机评估期相对同底座 \texttt{GlobalZ} 对照，QS 降低 \textbf{2.6--7.3}、绝对值压到 $31.79$--$32.11$，优于最优静态基线 \texttt{TimeXer} 的 $34.16$。这说明稳健的局部尺度确实能抵御尖峰对统计量的扭曲，让不同架构在同等信息量下都能受益。
+
+Tier 3 显示参数层的价值：\texttt{Roll-WGBDT + LS-ACI} 的正式评估期 QS 与 MAE 分别为 \textbf{23.01} 与 \textbf{34.50}，较最优静态树降低 $1.00$ 与 $2.56$，较 \texttt{Rolling-LEAR+CP} 降低 $7.04$ 与 $10.57$；异常预测为 \textbf{0 例}、RMSE 为 $275.0$，而滚动基线 \texttt{Rolling-LEAR+CP} 出现 26 次异常、RMSE 达 $2{,}309.8$。三层融合（\texttt{Unified}）在平稳期（2021 年）达到 \textbf{18.77}、危机评估期 \textbf{27.72}，正式评估期三种底座保持在 $23.11$--$23.22$（与单模型滚动树 $23.01$ 统计打平），覆盖率 $80.3\%$--$81.2\%$ / $90.4\%$--$91.1\%$——三层分别处理尺度漂移、参数老化与区间失配，组合后跨状态排名反转明显减少。分地区看，三个地区的正式评估期 QS 分别为 $30.31$、$23.88$ 和 $15.13$，均优于对应静态基线的 $30.88$、$24.98$ 和 $16.17$。
+
+\subsection{三层正交消融与双向校准机理验证}\label{subsec:exp_ablation}
+
+为了判断三层是否解决不同问题，表~\ref{tab:orthogonal_ablation} 与图~\ref{fig:ablation_bullseye} 逐层去掉模块，观察精度、覆盖率和区间宽度如何变化。
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig3_ablation_bullseye.pdf}
+\caption{2023--2024 年正式评估期 \texttt{LS-ACI} 双向校准与概率精度对齐结果。左图展示 80\% 覆盖率在校准前（空心圆）与校准后（实心标记）的双向移动（橙色向右展宽欠覆盖树模型，蓝色向左收紧过覆盖神经底座，底部绿底菱形为落入 $80\%\pm 1.5\%$ 目标带的三层融合配置）；右图逐行对应各配置的宏平均 QS（越低越好，虚线为最优静态树基线 $24.01$）。}
+\label{fig:ablation_bullseye}\end{figure*}
+\begin{table*}[t]\centering
+\caption{2023--2024 年正式评估期三层正交消融明细（3 种子宏平均 $\pm$ SD）。符号 $\checkmark$ 表示启用该层模块。}\label{tab:orthogonal_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccrrrr}\toprule
+底座与消融配置 & 表征层 & 参数层 & 推理层 & 宏 QS $\pm$ SD & 宏 MAE $\pm$ SD & 80\% / 90\% 覆盖率 & 区间宽度 \\
+& (\texttt{R3}) & (\texttt{R1}) & (\texttt{LS-ACI}) & & & & W80 / W90 \\
+\midrule
+\texttt{DLinear} & -- & -- & -- & 26.11 $\pm$ 0.21 & 44.46 $\pm$ 0.51 & 78.2\% / 90.2\% & 107.2 / 153.3 \\
+\texttt{DLinear + R3} & $\checkmark$ & -- & -- & 25.85 $\pm$ 0.28 & 37.40 $\pm$ 0.26 & 82.1\% / 90.0\% & 130.0 / 186.7 \\
+\texttt{DLinear + R3 + LS-ACI} & $\checkmark$ & -- & $\checkmark$ & \textbf{25.07} $\pm$ 0.12 & \textbf{37.11} $\pm$ 0.23 & \textbf{81.5\% / 90.5\%} & 114.2 / 167.3 \\
+\midrule
+\texttt{PatchTST} & -- & -- & -- & 28.27 $\pm$ 0.41 & 46.07 $\pm$ 0.98 & 75.5\% / 87.7\% & 110.1 / 163.9 \\
+\texttt{PatchTST + R3} & $\checkmark$ & -- & -- & 25.99 $\pm$ 0.36 & 38.85 $\pm$ 0.19 & 80.1\% / 90.0\% & 120.7 / 174.5 \\
+\texttt{PatchTST + R3 + LS-ACI} & $\checkmark$ & -- & $\checkmark$ & \textbf{25.50} $\pm$ 0.13 & \textbf{38.40} $\pm$ 0.11 & \textbf{80.5\% / 90.3\%} & 116.7 / 168.8 \\
+\midrule
+\texttt{DualTimesField\_GlobalZ} & -- & -- & -- & 27.14 $\pm$ 0.51 & 46.28 $\pm$ 1.20 & 73.6\% / 86.3\% & 112.5 / 170.1 \\
+\texttt{DualTimesField\_GlobalZ + LS-ACI} & -- & -- & $\checkmark$ & 26.61 $\pm$ 0.34 & 43.78 $\pm$ 0.82 & 78.8\% / 89.6\% & 126.8 / 178.7 \\
+\texttt{DualTimesField + R3} & $\checkmark$ & -- & -- & 26.11 $\pm$ 0.10 & 38.75 $\pm$ 0.17 & 84.8\% / 93.2\% & 124.7 / 185.5 \\
+\texttt{DualTimesField + R3 + LS-ACI} & $\checkmark$ & -- & $\checkmark$ & \textbf{25.46} $\pm$ 0.03 & \textbf{38.47} $\pm$ 0.16 & \textbf{82.0\% / 91.4\%} & 110.1 / 160.2 \\
+\midrule
+\texttt{LightGBM} & -- & -- & -- & 24.01 $\pm$ 0.01 & 37.06 $\pm$ 0.01 & 72.4\% / 84.9\% & 82.6 / 133.0 \\
+\texttt{LightGBM + LS-ACI} & -- & -- & $\checkmark$ & 23.96 $\pm$ 0.01 & 36.64 $\pm$ 0.01 & 78.4\% / 88.7\% & 100.1 / 150.2 \\
+\texttt{Roll-WGBDT}（仅参数层） & -- & $\checkmark$ & -- & 23.02 $\pm$ 0.01 & 34.54 $\pm$ 0.01 & 69.3\% / 83.7\% & 73.6 / 125.7 \\
+\texttt{Roll-WGBDT + LS-ACI} & -- & $\checkmark$ & $\checkmark$ & \textbf{23.01} $\pm$ 0.01 & \textbf{34.50} $\pm$ 0.01 & 78.4\% / 88.9\% & 96.5 / 153.7 \\
+\midrule
+\texttt{Unified (DualField, 无 LS-ACI)} & $\checkmark$ & $\checkmark$ & -- & 23.43 $\pm$ 0.04 & 35.24 $\pm$ 0.07 & 83.5\% / 93.1\% & 99.2 / 155.6 \\
+\texttt{Unified (DLinear) + LS-ACI} & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{23.11} $\pm$ 0.04 & \textbf{34.77} $\pm$ 0.05 & \textbf{80.7\% / 90.5\%} & 94.9 / 143.3 \\
+\texttt{Unified (DualField) + LS-ACI} & $\checkmark$ & $\checkmark$ & $\checkmark$ & 23.19 $\pm$ 0.02 & 35.15 $\pm$ 0.06 & 81.2\% / 91.1\% & \textbf{92.5 / 138.6} \\
+\texttt{Unified (PatchTST) + LS-ACI} & $\checkmark$ & $\checkmark$ & $\checkmark$ & 23.22 $\pm$ 0.07 & 35.23 $\pm$ 0.05 & \textbf{80.3\% / 90.4\%} & 96.1 / 142.8 \\
+\bottomrule\end{tabular}%
+}
+\end{table*}
+
+消融结果印证了“正交”的判断——去掉任何一层都会留下可识别的缺口。只用参数层的 \texttt{Roll-WGBDT} QS 虽低，但 80\% 覆盖率只有 $69.3\%$、区间宽度 W80 仅 $73.6$（偏窄）；只用表征层的 \texttt{DualField+R3} 把 MAE 降了 $7.53$，覆盖率却升到 $84.8\%$ / $93.2\%$（偏宽）；表征层与参数层都用、只去掉推理层时，覆盖率仍是 $83.5\%$ / $93.1\%$、QS 比完整配置高 $0.24$。可见推理层 \texttt{LS-ACI} 承担的是区间纠偏：把参数层 W80 从 $73.6$ 拉宽到 $96.5$、覆盖率提高 $9.1$ 个百分点至 $78.4\%$；同时把 \texttt{DualField+R3} 与 \texttt{DLinear+R3} 的 W80 分别从 $124.7$、$130.0$ 收紧到 $110.1$、$114.2$，QS 再降 $0.65$--$0.78$。同一套校准器既治欠覆盖、也治过覆盖，说明三层针对的确实是不同的误差来源。
+
+\subsection{成对统计显著性检验}\label{subsec:exp_bootstrap}
+
+为了避免时间序列相关性把微小差异误判为显著，我们把相邻 7 天作为一个整体进行成对重抽样，共重复 $2{,}000$ 次（随机数种子 2026），每次重新计算方法差值并形成置信区间。表~\ref{tab:bootstrap_ci} 报告正式评估期的关键比较。
+\begin{table*}[t]\centering
+\caption{2023--2024 年正式评估期 7 天日历同步成对块自助法检验（$B=2{,}000$）。$\Delta < 0$ 表示候选方法优于参照方法。}\label{tab:bootstrap_ci}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrc}\toprule
+成对对比组（候选 vs.\ 参照） & $\Delta$QS [95\% CI] & $\Delta$MAE [95\% CI] & 单侧 $p$ 值 (QS) & 95\% CI 显著 \\
+\midrule
+\texttt{DualField\_R3} vs.\ \texttt{DualField\_GlobalZ} & $-1.031\ [-1.666,\ -0.383]$ & $-7.532\ [-8.648,\ -6.432]$ & $0.0020$ & \textbf{是} \\
+\texttt{DualField\_R3} vs.\ \texttt{PatchTST} & $-2.155\ [-2.929,\ -1.504]$ & $-7.326\ [-8.992,\ -6.007]$ & $<0.0005$ & \textbf{是} \\
+\texttt{DualField\_R3} vs.\ \texttt{TimeXer} & $-3.192\ [-3.917,\ -2.522]$ & $-7.587\ [-8.635,\ -6.670]$ & $<0.0005$ & \textbf{是} \\
+\texttt{DualField\_R3+LS-ACI} vs.\ \texttt{DualField\_R3} & $-0.653\ [-0.785,\ -0.515]$ & $-0.272\ [-0.378,\ -0.163]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Roll-WGBDT} vs.\ \texttt{LightGBM} & $-0.991\ [-1.298,\ -0.715]$ & $-2.525\ [-3.142,\ -1.959]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Roll-WGBDT+LS-ACI} vs.\ \texttt{Rolling-LEAR+CP} & $-7.037\ [-17.852,\ -1.711]$ & $-10.567\ [-25.670,\ -3.261]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Unified (DualField)+LS-ACI} vs.\ \texttt{Unified (DualField, 无 LS-ACI)} & $-0.242\ [-0.333,\ -0.136]$ & $-0.083\ [-0.165,\ +0.003]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Unified (DualField)+LS-ACI} vs.\ \texttt{LightGBM} & $-0.820\ [-1.123,\ -0.506]$ & $-1.908\ [-2.579,\ -1.325]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Unified (DualField)+LS-ACI} vs.\ \texttt{Rolling-LEAR+CP} & $-6.857\ [-17.655,\ -1.614]$ & $-9.914\ [-24.977,\ -2.621]$ & $<0.0005$ & \textbf{是} \\
+\texttt{Unified (DualField)+LS-ACI} vs.\ \texttt{Roll-WGBDT+LS-ACI} & $+0.179\ [-0.141,\ +0.583]$ & $+0.653\ [+0.424,\ +0.913]$ & $0.8535$ & 否（打平） \\
+\bottomrule\end{tabular}%
+}
+\end{table*}
+
+表~\ref{tab:bootstrap_ci} 从事先登记的 20 组成对对比中列出 10 组核心代表结果（全部 20 组的完整数值与置信区间见附录~\ref{app:bootstrap_full} 表~\ref{tab:bootstrap_ci_full}），所列全部优势比较均达到 95\% 置信水平（$p \le 0.0020$，多数 $p < 0.0005$）；其余 10 组包括 4 组同样显著的 Tier~2/Tier~3 比较及 6 组持平或跨范式对照。\texttt{Unified (DualField)+LS-ACI} 与 \texttt{Roll-WGBDT+LS-ACI} 在正式评估期 QS 上无显著差异（$p=0.8535$），但危机评估期的差异为 $\Delta\text{QS} = -1.878$、95\% 置信区间 $[-3.367,\allowbreak -0.709]$：融合在正式评估期不牺牲精度，却显著改善危机评估期的抗风险能力。
+
+\subsection{分年份与分价格区间机理拆解}\label{subsec:exp_regime}
+
+为看清收益来自哪些市场场景，表~\ref{tab:regime_breakdown} 把 2023--2024 年正式评估期按年份（2023 年价格回落、2024 年高波动与负电价扩张）与价格区间（常规 $0$--$300$、极端尖峰 $\ge \$300$、负电价 $< \$0$）拆开。
+\begin{table*}[t]\centering
+\caption{2023--2024 年正式评估期分年份与分价格区间（常规、尖峰 $\ge\$300$、负电价 $<\$0$）机理拆解。}\label{tab:regime_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}\toprule
+方法 & 2023 年 & 2024 年 & 常规 ($0$--$300$) & 尖峰 ($\ge\$300$) & 负电价 ($<\$0$) \\
+& QS / MAE & QS / MAE & QS & QS（80\% 覆盖） & QS（80\% 覆盖） \\
+\midrule
+\texttt{LightGBM} & 15.98 / 26.51 & 32.04 / 47.61 & 12.64 & 808.78 (48.9\%) & 18.13 (44.4\%) \\
+\texttt{DLinear} & 17.72 / 32.02 & 34.50 / 56.89 & 15.31 & 793.78 (45.3\%) & 17.58 (56.7\%) \\
+\texttt{PatchTST} & 19.22 / 33.64 & 37.31 / 58.50 & 16.54 & 819.55 (45.2\%) & 23.70 (49.5\%) \\
+\texttt{TimeXer} & 20.25 / 34.63 & 38.35 / 58.04 & 16.57 & 862.79 (37.1\%) & 26.88 (46.6\%) \\
+\texttt{Rolling-LEAR+CP} & 26.74 / 41.41 & 33.36 / 48.72 & 18.69 & 833.16 (43.9\%) & 17.12 (\textbf{80.0\%}) \\
+\midrule
+\texttt{DLinear + R3 + LS-ACI} & 16.49 / 26.74 & 33.65 / 47.47 & 14.18 & 791.29 (\textbf{61.1\%}) & 16.34 (77.7\%) \\
+\texttt{PatchTST + R3 + LS-ACI} & 16.86 / 27.86 & 34.14 / 48.94 & 14.65 & 791.89 (60.1\%) & 16.46 (77.9\%) \\
+\texttt{DualField + R3 + LS-ACI} & 16.85 / 27.57 & 34.06 / 49.38 & 14.23 & 807.88 (57.7\%) & 16.72 (\textbf{80.2\%}) \\
+\texttt{Roll-WGBDT + LS-ACI} & 15.33 / 25.21 & \textbf{30.69 / 43.79} & 12.47 & \textbf{780.15} (49.0\%) & \textbf{13.25} (66.1\%) \\
+\texttt{Unified (DLinear) + LS-ACI} & \textbf{15.20 / 25.14} & 31.02 / 44.39 & 12.33 & 788.37 (57.3\%) & 13.77 (74.5\%) \\
+\texttt{Unified (DualField) + LS-ACI} & 15.31 / 25.34 & 31.07 / 44.97 & \textbf{12.27} & 795.44 (55.1\%) & 13.83 (77.2\%) \\
+\bottomrule\end{tabular}%
+}
+\end{table*}
+
+拆解结果表明，收益集中在波动放大与价格尾部。2023 到 2024 年，静态基线 QS 几乎翻倍，而 \texttt{Roll-WGBDT+LS-ACI} 与 \texttt{Unified+LS-ACI} 在 2024 年分别达到 \textbf{30.69} 与 \textbf{31.02}、MAE 为 \textbf{43.79} 与 \textbf{44.39}，较最优静态基线领先 $1.0$--$1.4$ 个 QS 点和 $3.2$--$3.8$~AUD/MWh。尖峰段静态神经基线的覆盖率只有 $37.1\%$--$45.3\%$，加入表征层与推理层后各配置达 $49.0\%$--$61.1\%$（表征+推理组合升至 \textbf{57.7\%--61.1\%}）；负电价段 QS 从静态基线的 $17.58$--$26.88$ 降到 \textbf{13.25--13.83}，\texttt{Unified} 的 80\% 覆盖率也从静态树的 $44.4\%$ 提高到 \textbf{74.5\%--77.2\%}。局部尺度稳定化与在线区间校准因此同时改善了尖峰幅度与负电价方向上的风险覆盖。

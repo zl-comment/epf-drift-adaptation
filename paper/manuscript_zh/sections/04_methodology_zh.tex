@@ -1,0 +1,182 @@
+\section{三层正交抗漂移自适应框架（Three-Layer Orthogonal Drift-Adaptation）}
+\label{sec:method}
+
+第~1~节指出，预测失效分别发生在输入尺度、模型更新和区间推断三个环节。本文把这三个环节分开处理，提出三层正交抗漂移框架（图~\ref{fig:pipeline_overview}）。每一层都可以独立使用，也可以按数据流顺序组合。本节先说明整体逻辑，再介绍各层如何工作以及它们的代价。
+
+\subsection{总体设计与正交性}
+\label{subsec:method_overview}
+
+沿用第~3~节的任务设定（历史窗 $L=72\text{h}$、预测视界 $H=24\text{h}$、目标 $y_{t,h}$），模型在每个起点 $t$ 输出五个分位预测：
+\begin{equation}
+    \mathcal{T} = \{0.05,\ 0.10,\ 0.50,\ 0.90,\ 0.95\},
+    \label{eq:quantile_set}
+\end{equation}
+其中 $\mathcal{T}$ 对应中位数与 80\%/90\% 区间。如图~\ref{fig:pipeline_overview} 与表~\ref{tab:method_overview} 所示，本文所称“三层正交”指针对输入尺度失真、参数老化与推理区间失配三个解耦误差机理的分层治理，而非将三个模块无差别叠加在同一单模型内部：具体而言，表征层 \texttt{RobustAnchorNorm}（记作 R3，归入 Tier~1）以即插即用方式作用于任意异构神经底座的输入输出接口；参数层 \texttt{Roll-WGBDT}（R1，归入 Tier~3）面向分位梯度提升树执行因果滚动重拟合；推理/融合层 \texttt{LS-ACI}（R2，归入 Tier~2）则完全模型无关地作用于任意概率预测输出端，并可在校准前融合两类异构底座。三层的全部数值设定都在开发期第一阶段（2020 年常态段与 2022 年上半年）一次性确定并锁定存档，之后无论测试期表现如何都不回头调整——这既是公平评估的要求，也说明收益来自方法本身而非事后调参。
+
+\begin{table*}[t]
+    \centering
+    \caption{三层框架各即插即用模块及统一融合的输入输出、针对的失效与开发期锁定参数汇总。}
+    \label{tab:method_overview}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llllll}
+        \toprule
+        层级与模块 & 针对第~1~节失效 & 输入 & 作用位置 & 输出 & 开发期锁定参数 / 骨干改动 \\
+        \midrule
+        表征层 & 跨年漂移与孤立 & 72h 历史原价、对齐特征、 & 神经骨干输入前端 & 无量纲残差输入与目标； & $c_{\text{pd}}=8.0,\ \sigma_{\text{floor}}=10.0$； \\
+        \texttt{RobustAnchorNorm}（R3） & 尖峰致缩放失真 & 公开预调度价格 & 与输出逆变换末端 & 原始空间排序五分位 $\hat{y}^{\text{R3},(\tau)}_{t,h}$ & $\gamma_{\text{pd}}\in\{0.35,0.70\}$；零新增参数 \\
+        \midrule
+        参数层 & 静态分裂老化与 & 展平对齐特征（$1{,}465$ 维） & 树模型训练与周期 & 原始空间排序五分位 & $W_{\text{long}}=730\text{d},\ P_{\text{refit}}=42\text{d}$； \\
+        \texttt{Roll-WGBDT}（R1） & 短窗丢尾外推爆炸 & 与 $t-24\text{h}$ 成熟标签 & 因果滚动重拟合层 & 滚动树预测 $\hat{y}^{\text{R1},(\tau)}_{t,h}$ & $\tau_{\text{slow}}=540\text{d},\ \tau_{\text{fast}}=56\text{d},\ \alpha_{\text{fast}}=0.35,\ w_{\min}=0.05$ \\
+        \midrule
+        推理层 & 24h 滞后与正负 & 任意底座排序五分位与 & 预测输出末端在线 & 位置修正且上下尾重标定 & $W_{\text{loc}}=28\text{d},\ \beta_{\text{loc}}=1.0,\ C_{\text{loc}}=40.0$； \\
+        \texttt{LS-ACI}（R2） & 尾不对称覆盖失准 & $t-24\text{h}$ 成熟真实电价 & 后处理接口（零重训） & 后的单调五分位 $\tilde{y}^{(\tau)}_{t,h}$ & $\eta=0.03,\ \rho=0.001,\ \kappa\in[0.65,2.2]$ \\
+        \midrule
+        三层统一融合 & 树--神经跨状态 & \texttt{Roll-WGBDT} 与 & 底座输出后、 & 跨状态稳健的统一五分位 & 逐分位凸混合 $w_{\text{R1}}=0.50$ \\
+        \texttt{Unified}（R1+R3+R2） & 跷跷板排名反转 & \texttt{RobustAnchorNorm} 预测 & \texttt{LS-ACI} 校准前 & 校准预测 $\tilde{y}^{\text{Unified},(\tau)}_{t,h}$ & 后接单一冻结 \texttt{LS-ACI} \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}
+
+沿用第~3.1~节的 $t - 24\text{h}$ 因果边界，三层统一满足：
+\begin{equation}
+    t_j + 24\text{h} \le t \qquad \Longleftrightarrow \qquad t^{\text{end}}_j \le t - 24\text{h},
+    \label{eq:causal_boundary}
+\end{equation}
+其中 $t_j$ 与 $t^{\text{end}}_j$ 为历史样本 $j$ 的预测起点与其最后 1 小时的交付时刻。三层据此各自行事：表征层只用训练期统计量与起点前已公布的预调度价格；参数层重训练时剔除尚未"成熟"（未满 24 小时）的样本；推理层只吸收已成熟的历史误差。任何一层都不接触边界以内的信息。
+
+\subsection{表征层：\texttt{RobustAnchorNorm}}
+\label{subsec:method_repr}
+
+全局均值和标准差会随市场水平变化而失效，窗口均值和标准差又容易被一个高价尖峰牵着走。对读者而言，这意味着网络会把正常时段的日内波动误认为很小。\texttt{RobustAnchorNorm} 先用中位数和四分位距确定局部水平与尺度，再用起点前公布的预调度价格提供方向信息，最后让网络只学习相对锚点的残差。这样做不增加可学习参数，但区间可能偏宽（测试期 80\% 覆盖率为 $84.8\%$），因此由推理层 \texttt{LS-ACI} 进一步调整。先由过去 $72\text{h}$ 原价 $y_{t-71:t}$ 计算 $m_t$、$s^{\text{IQR}}_t$ 与截断尺度 $\sigma_t$：
+\begin{align}
+    m_t &= \operatorname{median}\!\left(y_{t-71:t}\right), \qquad s^{\text{IQR}}_t = \frac{Q_{75}\!\left(y_{t-71:t}\right) - Q_{25}\!\left(y_{t-71:t}\right)}{1.349}, \label{eq:r3_med_iqr} \\
+    \sigma_{\min} &= \max\!\left(\sigma_{\text{floor}},\ Q^{\text{train}}_{10}\!\left(s^{\text{IQR}}\right)\right), \label{eq:r3_sigma_bounds} \\
+    \sigma_{\max} &= \max\!\left(\sigma_{\min} + 1.0,\ Q^{\text{train}}_{99}\!\left(s^{\text{IQR}}\right)\right), \qquad \sigma_t = \operatorname{clip}\!\left(s^{\text{IQR}}_t,\ \sigma_{\min},\ \sigma_{\max}\right), \label{eq:r3_sigma_clip}
+\end{align}
+其中 $Q_{25},Q_{75}$ 为四分位数，$1.349$ 使分母与高斯标准差同一量纲；$\sigma_{\min},\sigma_{\max}$ 由训练集分位数冻结并满足 $\sigma_{\max}\ge\sigma_{\min}+1.0$，防止分母过小或放缩过度。再取起点前已公布的原始预调度价格 $p^{\text{pd}}_{t,h}$（单位：AUD/MWh），限幅后与局部中位数加权，得到锚点 $a_{t,h}$：
+\begin{equation}
+    a_{t,h} = (1 - \gamma_{\text{pd}})\, m_t + \gamma_{\text{pd}}\, \operatorname{clip}\!\left(p^{\text{pd}}_{t,h},\ m_t - c_{\text{pd}}\sigma_t,\ m_t + c_{\text{pd}}\sigma_t\right), \label{eq:r3_anchor}
+\end{equation}
+其中 $c_{\text{pd}}$ 抑制预调度价格的短时过冲，$\gamma_{\text{pd}} \in [0, 1]$ 决定预调度先验在锚点中的占比；当 $\gamma_{\text{pd}} = 0$ 或该列缺失时，式~\eqref{eq:r3_anchor} 退化为纯局部中位数 $a_{t,h} = m_t$。
+
+为抑制尖峰与预调度敏感性骤降带来的训练震荡，对超过阈值 $\theta>0$ 的输入施加"线性内恒等、线性外对数阻尼"的分段压缩：
+\begin{equation}
+    \psi_{\theta}(x) =
+    \begin{cases}
+        x, & |x| \le \theta, \\[3pt]
+        \operatorname{sign}(x)\Bigl(\theta + \operatorname{arcsinh}\!\bigl(|x| - \theta\bigr)\Bigr), & |x| > \theta,
+    \end{cases}
+    \label{eq:r3_asinh_compress}
+\end{equation}
+其中 $\theta\in\{\tau_{\text{price}},\tau_{\text{exog}}\}$：小幅输入原样通过，大幅输入被对数式压缩，函数在 $|x|=\theta$ 处光滑衔接。电价与预调度价格按 $\tau_{\text{price}}$ 压缩，其余连续外生变量按 $\tau_{\text{exog}}$ 压缩，二值列不变。骨干网络在残差 $z_{t,h}$ 上优化 pinball 损失（\texttt{DualTimesField} 沿用其原生损失），训练完经逆变换并按分位排序还原：
+\begin{align}
+    z_{t,h} &= \frac{y_{t,h} - a_{t,h}}{\sigma_t}, \label{eq:r3_residual_target} \\
+    \mathcal{L}_{\text{R3}} &= \frac{1}{|\mathcal{D}_{\text{train}}|} \sum_{t \in \mathcal{D}_{\text{train}}} \left[ \frac{1}{H|\mathcal{T}|}\sum_{h=1}^{H}\sum_{\tau \in \mathcal{T}} \rho_\tau\!\left(z_{t,h} - \hat{z}^{(\tau)}_{t,h}\right) \right], \label{eq:r3_loss} \\
+    \hat{y}^{\text{R3},(\tau)}_{t,h} &= a_{t,h} + \sigma_t\, \hat{z}^{(\tau)}_{t,h}, \label{eq:r3_invert} \\
+    \hat{y}^{\text{R3},(0.05)}_{t,h} &\le \hat{y}^{\text{R3},(0.10)}_{t,h} \le \hat{y}^{\text{R3},(0.50)}_{t,h} \le \hat{y}^{\text{R3},(0.90)}_{t,h} \le \hat{y}^{\text{R3},(0.95)}_{t,h}, \notag
+\end{align}
+其中 $\hat{z}^{(\tau)}_{t,h}$ 为残差预测；早停依据式~\eqref{eq:r3_invert} 在原始价格空间判定。各底座的数值在开发期一次性选定：\texttt{PatchTST}/\texttt{DualTimesField} 取 $\gamma_{\text{pd}} = 0.70,\ \tau_{\text{price}} = 6.0,\ \tau_{\text{exog}} = 4.5$，\texttt{DLinear} 取 $\gamma_{\text{pd}} = 0.35,\ \tau_{\text{price}} = 4.0,\ \tau_{\text{exog}} = 3.5$，其余共用 $c_{\text{pd}} = 8.0,\ \sigma_{\text{floor}} = 10.0$。与 \texttt{RevIN}~\cite{kim2022reversible}、非平稳 Transformer~\cite{liu2022nonstationary} 与 \texttt{Dish-TS}~\cite{fan2023dishts}（第~2.2~节）相比，本层以零新增参数的抗尖峰缩放加公开预调度先验取得一致增益。
+
+\subsection{参数层：\texttt{Roll-WGBDT}}
+\label{subsec:method_param}
+
+市场状态持续变化时，静态树会逐渐老化；窗口过短的滚动重训又可能把罕见尖峰从训练样本中删掉，经典方案因此出现 26 次超上限预测。\texttt{Roll-WGBDT} 沿用统一输入和已选定的 \texttt{LightGBM}~\cite{ke2017lightgbm} 设置，采用“长窗保留历史、快慢权重兼顾新旧、定期滚动更新”的思路，输出 $\hat{y}^{\text{R1},(\tau)}_{t,h}$。它需要周期性重拟合，且单独使用时区间仍偏窄（覆盖率 $69.3\%$），所以分别通过计算复用和推理层校准降低代价。每 $P_{\text{refit}}=42$~d 切块一次（块首起点 $t_b$），按式~\eqref{eq:causal_boundary} 与两年长窗 $W_{\text{long}}=730$~d 选取训练样本 $\mathcal{I}_b$：
+\begin{equation}
+    \mathcal{I}_b = \left\{ j \;\middle|\; t^{\text{end}}_j \le t_b - 24\text{h} \;\land\; t_j \ge t_b - W_{\text{long}} \right\},
+    \label{eq:r1_causal_window}
+\end{equation}
+其中 $t_j, t^{\text{end}}_j$ 同式~\eqref{eq:causal_boundary}。两年长窗保证每个训练块都见过完整的四季与罕见高价尾部。按样本年龄 $\Delta t_j = \max(0,\ (t_b - t_j)/86{,}400)$（距块首的天数），经快慢双指数核、首次均值归一化 $\tilde{u}_j = u_j/\bar{u}$、底权截断与二次归一化得到权重 $w_j$：
+\begin{align}
+    u_j &= (1 - \alpha_{\text{fast}})\exp\!\left(-\frac{\Delta t_j}{\tau_{\text{slow}}}\right) + \alpha_{\text{fast}}\exp\!\left(-\frac{\Delta t_j}{\tau_{\text{fast}}}\right), \label{eq:r1_dual_kernel} \\
+    \check{u}_j &= \max\!\left(\tilde{u}_j,\ w_{\min}\right), \qquad w_j = \frac{\check{u}_j}{\frac{1}{|\mathcal{I}_b|}\sum_{i \in \mathcal{I}_b} \check{u}_i}, \label{eq:r1_weight_norm}
+\end{align}
+其中 $\tau_{\text{slow}}, \tau_{\text{fast}}$ 为慢/快衰减常数（天数），$\alpha_{\text{fast}}$ 为快核占比，$w_{\min} > 0$ 为历史样本的最低权重——无论样本多旧都至少保留 $5\%$，罕见尖峰因此不会被"忘掉"；二次归一化使权重均值保持为 1，树的正则强度不受加权影响。开发期选定 $\tau_{\text{slow}} = 540$~d、$\tau_{\text{fast}} = 56$~d、$\alpha_{\text{fast}} = 0.35$、$w_{\min} = 0.05$（$W_{\text{long}} = 730$~d、$P_{\text{refit}} = 42$~d），兼顾漂移追踪与尖峰记忆。
+
+对每块 $\mathcal{B}_b$，模型在训练集标尺目标 $\tilde{y}_{j,h}$ 上按 $h \in \{1, \dots, 24\}$ 与 $\tau \in \mathcal{T}$ 拟合 $24 \times 5 = 120$ 组提升树：
+\begin{equation}
+    \hat{f}_{b,h,\tau} = \arg\min_{f \in \mathcal{F}_{\text{GBDT}}} \sum_{j \in \mathcal{I}_b} w_j\, \rho_\tau\!\left(\tilde{y}_{j,h} - f(\mathbf{x}_j)\right),
+    \label{eq:r1_gbdt_obj}
+\end{equation}
+其中 $\mathbf{x}_j \in \mathbb{R}^{1465}$，$\mathcal{F}_{\text{GBDT}}$ 为沿用静态树基线设置的树族。树的学习率与轮次只在第一块末尾的 42 天净化验证段一次性选定、此后各块复用；同一块的 24 个预测时刻共享特征与权重，特征直方图只在第 1 个时刻构建一次、其余 23 个直接复用（数学上完全等价，分箱开销降至 $1/24$）。预测经逆还原并按分位排序，得 $\hat{y}^{\text{R1},(\tau)}_{t,h}$。
+
+\subsection{推理层：\texttt{LS-ACI}}
+\label{subsec:method_infer}
+
+树模型的区间偏窄，神经底座的区间偏宽，而且正价尖峰与负电价的风险并不对称。若把上下两端一起放大或收紧，往往会牺牲其中一侧。\texttt{LS-ACI} 借鉴自适应共形推断~\cite{gibbs2021adaptive,zaffran2022adaptive}，在不重训底座的情况下先修正中心位置，再分别调整上下尾宽度。它只能使用已经成熟的历史误差，但这一限制正好对应日前预测的实际反馈节奏。依式~\eqref{eq:causal_boundary}，先用最近 $W_{\text{loc}}$ 天已成熟窗口 $\mathcal{M}^{\text{loc}}_t$ 的限幅中位数误差 $d_{t,h}$ 平移预测中心：
+\begin{align}
+    \mathcal{M}^{\text{loc}}_t &= \left\{ j \;\middle|\; t - W_{\text{loc}} < t_j \le t - 24\text{h} \right\}, \label{eq:r2_loc_window} \\
+    d_{t,h} &= \operatorname{median}_{j \in \mathcal{M}^{\text{loc}}_t}\!\left(y_{j,h} - \hat{y}^{(0.50)}_{j,h}\right), \label{eq:r2_loc_shift} \\
+    \tilde{y}^{(0.50)}_{t,h} &= \hat{y}^{(0.50)}_{t,h} + \beta_{\text{loc}}\, \operatorname{clip}\!\left(d_{t,h},\ -C_{\text{loc}},\ C_{\text{loc}}\right), \notag
+\end{align}
+其中 $\mathcal{M}^{\text{loc}}_t = \emptyset$（尚无成熟样本）时 $d_{t,h} = 0$；$\beta_{\text{loc}}, C_{\text{loc}}$ 为平移系数与限幅界。用中位数而非均值、且把位置修正与尺度缩放分开，是为了防个别尖峰绑架校准量。再取带底限 $s_{\min} = 2.0$~AUD/MWh 的非对称上下尾基础展宽：
+\begin{align}
+    \hat{s}^-_{t,h,\tau} &= \max\!\left(\hat{y}^{(0.50)}_{t,h} - \hat{y}^{(\tau)}_{t,h},\ s_{\min}\right), & \tau &\in \{0.05,\ 0.10\}, \label{eq:r2_s_neg} \\
+    \hat{s}^+_{t,h,\tau} &= \max\!\left(\hat{y}^{(\tau)}_{t,h} - \hat{y}^{(0.50)}_{t,h},\ s_{\min}\right), & \tau &\in \{0.90,\ 0.95\}, \label{eq:r2_s_pos}
+\end{align}
+其中 $\hat{s}^{\pm}_{t,h,\tau}$ 保留底座自身的异方差结构。为下尾（$\alpha^-_\tau=\tau$）与上尾（$\alpha^+_\tau=1-\tau$）各维护两个独立的对数尺度 $\ell^\pm_\tau$（初值为 0，即先信任底座宽度），按时间顺序逐条吸收已满 24 小时的预测，并按实测超率 $u^\pm_{j,\tau}$ 做弱阻尼更新：
+\begin{align}
+    u^-_{j,\tau} &= \frac{1}{H}\sum_{h=1}^{H} \mathbf{1}\!\left\{y_{j,h} < \tilde{y}^{(\tau)}_{j,h}\right\}, \label{eq:r2_update_neg} \\
+    u^+_{j,\tau} &= \frac{1}{H}\sum_{h=1}^{H} \mathbf{1}\!\left\{y_{j,h} > \tilde{y}^{(\tau)}_{j,h}\right\}, \notag \\
+    \ell^-_\tau &\leftarrow \operatorname{clip}\!\Bigl((1 - \rho)\ell^-_\tau + \eta\bigl(u^-_{j,\tau} - \alpha^-_\tau\bigr),\ \log\kappa_{\min},\ \log\kappa_{\max}\Bigr), \label{eq:r2_update_pos} \\
+    \ell^+_\tau &\leftarrow \operatorname{clip}\!\Bigl((1 - \rho)\ell^+_\tau + \eta\bigl(u^+_{j,\tau} - \alpha^+_\tau\bigr),\ \log\kappa_{\min},\ \log\kappa_{\max}\Bigr), \notag
+\end{align}
+其中 $\eta > 0$ 为步长，$\rho \in (0, 1)$ 为阻尼，$[\kappa_{\min}, \kappa_{\max}]$ 为安全界。实测覆盖低于名义值就放宽、高于就收紧；正、负尖峰分别只影响各自一侧的尾，冲击过后 $(1 - \rho)$ 项把尺度温和拉回。
+
+更新完毕后，令 $\kappa^\pm_{t,\tau} = \exp(\ell^\pm_\tau)$，围绕 $\tilde{y}^{(0.50)}_{t,h}$ 重构四个尾部分位：
+\begin{equation}
+    \tilde{y}^{(\tau)}_{t,h} =
+    \begin{cases}
+        \tilde{y}^{(0.50)}_{t,h} - \kappa^-_{t,\tau}\,\hat{s}^-_{t,h,\tau}, & \tau \in \{0.05,\ 0.10\}, \\[3pt]
+        \tilde{y}^{(0.50)}_{t,h} + \kappa^+_{t,\tau}\,\hat{s}^+_{t,h,\tau}, & \tau \in \{0.90,\ 0.95\},
+    \end{cases} \label{eq:r2_reconstruct}
+\end{equation}
+其中 $\kappa^\pm_{t,\tau}$ 为当前下/上尾缩放因子。为保证分位顺序不被破坏，以中位数为锚作单调投影：
+\begin{align}
+    \tilde{y}^{(0.10)}_{t,h} &\leftarrow \min\!\bigl(\tilde{y}^{(0.10)}_{t,h},\ \tilde{y}^{(0.50)}_{t,h}\bigr), \nonumber \\
+    \tilde{y}^{(0.05)}_{t,h} &\leftarrow \min\!\bigl(\tilde{y}^{(0.05)}_{t,h},\ \tilde{y}^{(0.10)}_{t,h}\bigr), \nonumber \\
+    \tilde{y}^{(0.90)}_{t,h} &\leftarrow \max\!\bigl(\tilde{y}^{(0.90)}_{t,h},\ \tilde{y}^{(0.50)}_{t,h}\bigr), \nonumber \\
+    \tilde{y}^{(0.95)}_{t,h} &\leftarrow \max\!\bigl(\tilde{y}^{(0.95)}_{t,h},\ \tilde{y}^{(0.90)}_{t,h}\bigr), \label{eq:r2_monotonic}
+\end{align}
+其中各尾只向外投影、中位数不动，投影后分位严格单调。开发期选定 $\eta=0.03,\ \rho=0.001,\ W_{\text{loc}}=28$~d、$\beta_{\text{loc}}=1.0,\ C_{\text{loc}}=40.0$、$s_{\min}=2.0$、$[\kappa_{\min},\kappa_{\max}]=[0.65,2.2]$。进入正式测试（$17{,}521$ 起点）前，先用 2022 年下半年的 $4{,}393$ 个起点"预热"校准器，连同测试期共 $21{,}914$ 个起点连续运行。凭双向反馈，同一套配置把 \texttt{Roll-WGBDT} 的覆盖率从 $69.3\%$ 提到 $78.4\%$，把 \texttt{DualTimesField + RobustAnchorNorm} 从 $84.8\%$ 收到 $82.0\%$（三个神经底座均落入 $80.5\%$--$82.0\%$）。作为对照，共形分位回归式的方案~\cite{romano2019conformalized} 需要在 56 天窗口上维护排序比值：
+\begin{align}
+    r^-_{j,h,\tau} &= \frac{\tilde{y}^{(0.50)}_{j,h} - y_{j,h}}{\hat{s}^-_{j,h,\tau}} \; (\tau \in \{0.05, 0.10\}), \label{eq:r2_cqr_ratios} \\
+    r^+_{j,h,\tau} &= \frac{y_{j,h} - \tilde{y}^{(0.50)}_{j,h}}{\hat{s}^+_{j,h,\tau}} \; (\tau \in \{0.90, 0.95\}), \notag
+\end{align}
+其中 $r^\pm_{j,h,\tau}$ 为标准化比值（按 $\lambda_{\text{scale}} = 0.65$ 向 $1.0$ 收缩）。与之相比，\texttt{LS-ACI} 每个尾部只维护一个对数尺度、免除长窗排序，结构更轻、对漂移的响应也更快。
+
+\subsection{三层统一融合}
+\label{subsec:method_unified}
+
+单层方法在不同市场状态下各有优势。滚动树更新及时，神经底座的鲁棒表征更快响应危机。\texttt{Unified} 将两路预测放到同一价格尺度后逐分位混合，再统一经过 \texttt{LS-ACI}（式~\eqref{eq:r2_loc_shift}--\eqref{eq:r2_monotonic}，含 2022 年下半年预热）。它增加了一路底座的计算，但换来了跨状态下更平衡的表现：
+\begin{equation}
+    \hat{y}^{\text{blend},(\tau)}_{t,h} = w_{\text{R1}}\, \hat{y}^{\text{R1},(\tau)}_{t,h} + (1 - w_{\text{R1}})\, \hat{y}^{\text{R3},(\tau)}_{t,h}, \label{eq:unified_blend}
+\end{equation}
+其中 $w_{\text{R1}} \in [0, 1]$ 在开发期第一阶段对三个神经底座统一选定为 $w_{\text{R1}} = 0.50$（混合后再按分位排序）。由 pinball 损失的凸性与 Jensen 不等式，式~\eqref{eq:unified_blend} 恒满足：
+\begin{equation}
+    \rho_\tau\!\left(y_{t,h} - \hat{y}^{\text{blend},(\tau)}_{t,h}\right) \le w_{\text{R1}}\, \rho_\tau\!\left(y_{t,h} - \hat{y}^{\text{R1},(\tau)}_{t,h}\right) + (1 - w_{\text{R1}})\, \rho_\tau\!\left(y_{t,h} - \hat{y}^{\text{R3},(\tau)}_{t,h}\right), \label{eq:pinball_jensen}
+\end{equation}
+其中 $\hat{y}^{\text{blend},(\tau)}_{t,h}$ 为混合分位：只要两路残差不完全正相关，混合后的损失就严格低于两路的加权平均——"不把鸡蛋放在一个篮子里"在分位损失下有理论保证。后置的 \texttt{LS-ACI} 再收紧偏宽的区间（表~\ref{tab:orthogonal_ablation} 中 \texttt{Unified (DualField, 无 LS-ACI)} 覆盖 $83.5\%/93.1\%$、QS $23.43$）。实证（表~\ref{tab:main_comparison}、\ref{tab:bootstrap_ci}）表明：测试期三种融合配置的 QS 为 $23.11$--$23.22$，单模型滚动树为 $23.01$，两者统计打平（$p=0.8535$）；2021 年融合更低（$18.77$ vs.\ $19.69$）；2022 年下半年危机期显著胜出（$27.72$--$28.12$ vs.\ $29.60$，$\Delta\text{QS}=-1.878,\ 95\%\text{ CI }[-3.367,-0.709]$）。
+
+\subsection{计算开销与复杂度}
+\label{subsec:method_cost}
+
+表~\ref{tab:method_complexity} 汇总了计算代价。表征层只做前后换算，在线校准只维护少量历史状态，主要开销来自每 42 天一次的滚动树更新。通过复用特征分箱信息，可以减少重复计算。完整评估包含三个地区、三个种子、神经模型训练、滚动更新、校准和显著性检验，端到端耗时为 $331.8$ 分钟（未单独测量各模块耗时），在单机条件下可以接受。
+
+\begin{table*}[t]
+    \centering
+    \caption{三层框架各模块的计算复杂度、状态开销与效率设计汇总。}
+    \label{tab:method_complexity}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lllll}
+        \toprule
+        模块 & 离线拟合 / 重拟合频次 & 单起点在线推理复杂度 & 额外状态 / 参数 & 核心效率设计 \\
+        \midrule
+        \texttt{RobustAnchorNorm}（R3） & 训练集单趟 $O(N_{\text{train}} L)$ 拟合；部署期零重训 & $O(L + H d_{\text{exog}})$ & 0 新增网络参数；标量 $[\sigma_{\min}, \sigma_{\max}]$ & 矢量顺序统计量 + 分段 $\operatorname{arcsinh}$ 向量化变换 \\
+        \texttt{Roll-WGBDT}（R1） & 每 $42$ 天重拟合一次（$21{,}914$ 起点共 22 块） & $24 \times 5$ 组提升树前向推理 & 沿用既有树超参；首块选定 24 维轮次 & 跨预测时刻直方图复用（分箱量降至 $1/24$） \\
+        \texttt{LS-ACI}（R2） & 零训练 / 零重拟合 & 尺度更新均摊 $O(H)$（即 $O(1)$）；位置中位数 $O(H W_{\text{loc}})$ & 4 个对数尺度浮点数 + 28 天成熟残差窗 & 单调成熟指针单趟扫描，纯 CPU 轻量运算 \\
+        \texttt{Unified} 融合 & 零额外拟合（冻结 $w_{\text{R1}}=0.50$） & $O(H|\mathcal{T}|)$ 凸加权与 5 元素排序 & 1 个标量融合权重 & 复用两底座已对齐输出，开销可忽略 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table*}
