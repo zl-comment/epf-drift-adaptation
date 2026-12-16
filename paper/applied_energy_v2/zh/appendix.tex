@@ -25,7 +25,9 @@ DLinear 对缩放后电价取 $a=4$，对标准化后的负荷、气价、净负
 
 \input{tables/dev}
 
-\textbf{跨期比较。}2021 年，锚定后 DLinear 的未校准 QS 上升，PatchTST 几乎不变，DualTimesField 下降（\tabref{dev}）。部分网络配置依据 2022 年数据选定，因此 2021 年的比较属于回溯性分析。
+\textbf{跨期比较。}2021 年，锚定后 DLinear 的未校准 QS 上升，PatchTST 几乎不变，DualTimesField 下降（\tabref{dev}）。同年 TimeXer 的 QS 为 24.05 AUD/MWh，DLinear 为 19.36 AUD/MWh。TimeXer 在较早的训练窗口内重新拟合，但沿用了根据 2022 年数据选定的配置，因此这组比较属于回溯性分析。
+
+另以固定的默认参数拟合四种模型，未按地区选参。2021 年，Linear、MLP、DDNN-JSU 和 GateTS 的未校准 QS 分别为 19.59、23.56、22.87 和 19.26 AUD/MWh。
 
 原 DLinear 和 PatchTST 在 2022 年下半年的评分来自基线选型（\figref{rank}）。融合比较使用上半年 2,592 个起点确定早停时点，另用 1,706 个起点初始化校准。沿用这一早停窗口时，两个原网络的 QS 分别为 38.23 和 34.72 AUD/MWh。正式测试的早停和校准初始化则分别使用 4,321 和 4,393 个起点。
 
@@ -72,19 +74,21 @@ DLinear 对缩放后电价取 $a=4$，对标准化后的负荷、气价、净负
 \input{tables/coverage}
 
 \appsection{alternatives}{校准方法对照}
-\tabref{cold} 从 2023 年 1 月开始积累误差，不使用以往记录。三种方法均采用 28 天的中位数修正窗口和相同的缩放上下界。两种自适应方法的学习率均为 0.03，保留系数均为 0.999。Sym-ACI 对同一区间的两端使用相同倍数，初始半宽可以不同。LS-ACI 分别调整两端。
+\tabref{cold} 中的校准从 2023 年 1 月 1 日开始，不使用此前的误差记录。我们将未校准预测与四种校准方法比较。四种方法均采用 28 天的中位数修正窗口，初始半宽下限为 2 AUD/MWh。对照组将各端的缩放倍数固定为 1（$\kappa=1$）。
 
-作为另一种对照，滚动分位数校准（LS-CQR）采用过去 56 天内已完整观测的预测。每六小时汇总各起点和提前期的误差。2023 年 1 月 4 日零时首次在更新时满足至少 48 个完整起点的条件。沿用式~\eqref{eq:feedback} 和式~\eqref{eq:interval} 中的方向和距离，缩放因子为
+LS-ACI 分别调整区间两端。我们重建了对称校准方法（Sym-ACI），让同一区间的两端共用一个缩放倍数，初始半宽可以不同。对 $\tau\in\{0.05,0.10\}$，共用倍数的更新将式~\eqref{eq:adapt} 中的 $r_{j,\tau}-\alpha_\tau$ 换为 $r_{j,\tau}+r_{j,1-\tau}-2\tau$。两种方法的学习率均为 0.03，保留系数均为 0.999。
+
+滚动分位数校准（LS-CQR）每六小时更新一次缩放倍数，汇总满足 $t-56\times24<j\le t-24$ 的各预测起点在全部提前期的误差。更新时若可用的完整预测不足 48 组，缩放倍数保持为 1。首次满足条件的更新时间为 2023 年 1 月 4 日零时（AEST）。各端的缩放倍数按下式估计
 \begin{equation}
- v_\tau=Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
+ v_\tau=\widehat Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
  \qquad \kappa_\tau=\clip(1+0.65(v_\tau-1),0.65,2.2).
  \label{eq:alt}
 \end{equation}
-这里 $Q$ 的下标为取值在 0 与 1 之间的分位水平。
+其中 $\widehat Q_p$ 表示概率水平 $p$ 对应的经验分位数。在式~\eqref{eq:interval} 中，用 $\kappa_\tau$ 替代 $\exp(\ell_\tau)$。
 
 \input{tables/cold}
 
-锚定后的 DLinear 采用 LS-ACI 时 QS 最低，锚定后的 DualTimesField 及其融合模型采用 Sym-ACI 时 QS 最低。\figref{mult} 给出主测试中使用初始误差记录时的调整倍数。
+每种块长均进行 2,000 次配对重采样（\appref{uncertainty}）。采用 14 天分块时，滚动树的 $\Delta$QS 区间为 $[-0.186,0.026]$ AUD/MWh。相较于固定倍数，LS-ACI 将滚动树的 80\% 区间覆盖率提高了 8.49 个百分点。相较于 Sym-ACI，LS-ACI 使两端越界率更接近。电价低于下限的比例上升了 0.73 个百分点，高于上限的比例仅上升 0.05 个百分点。\figref{mult} 给出主测试中使用初始误差记录时的调整倍数。
 
 \begin{center}
 \begin{minipage}{.78\linewidth}

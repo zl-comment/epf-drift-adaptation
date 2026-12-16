@@ -19,14 +19,14 @@ For DLinear, MAE fell from 44.46 to 37.40 AUD/MWh. Its 80\% interval widened fro
 \subsection{Calibration and the timing of interval misses}
 Calibration widened the rolling tree's 80\% interval from 73.6 to 96.5 AUD/MWh. Coverage rose from 69.3\% to 78.4\%. QS changed by $-0.008$ AUD/MWh (95\% interval $[-0.226,0.194]$). Anchored DualTimesField initially exceeded the coverage target. Calibration narrowed its interval from 124.7 to 110.1 AUD/MWh and reduced coverage from 84.8\% to 82.0\%. QS fell by 0.653 AUD/MWh. The rolling tree generally required expansion on both sides. The upper and lower multipliers peaked at different times (\figref{mult}).
 
-We also examined forecasts issued at midnight. For each model we tested 216 series of 731 daily observations. The joint null specifies the target miss rate and independence of successive misses~\cite{kupiec,christoffersen}. At the 5\% level, the share of series without rejection rose from 7.9\% to 53.7\% for the tree's 80\% interval (\tabref{coverage}). The shares for the DLinear, DualTimesField and PatchTST blends were 36.1\%, 29.2\% and 44.9\%. These percentages refer to tests on daily series. The 80.3\% coverage of the PatchTST blend in \tabref{test} refers to individual prices across all hourly forecasts. At midnight, lead and delivery hour vary together.
+At midnight, lead and delivery hour vary together. We tested 216 series of 731 days per model for nominal coverage and independence of successive misses~\cite{kupiec,christoffersen}. At the 5\% level, the share without rejection rose from 7.9\% to 53.7\% for the tree's 80\% interval (\tabref{coverage}). It reached 36.1\%, 29.2\% and 44.9\% for the DLinear, DualTimesField and PatchTST blends. These shares count daily series. The 80.3\% coverage for the PatchTST blend in \tabref{test} counts individual prices across hourly forecasts.
 
-Historical screening favoured LS-ACI (\appref{fit}). When calibration started without prior errors, rolling quantile calibration gave the tree its lowest QS of 22.96 AUD/MWh. Symmetric adjustment came closest to both coverage targets at 79.1\% and 89.3\% (\tabref{cold}). The preferred rule therefore depends on the forecast and the criterion.
+LS-ACI had a lower historical QS ratio than LS-CQR (\appref{fit}). Without prior errors, LS-CQR gave the tree its lowest QS (22.957 AUD/MWh). Sym-ACI came closest to both coverage targets (\tabref{cold}). With both seven- and 14-day blocks, all seven pointwise 95\% intervals for the QS difference between LS-ACI and Sym-ACI included zero.
 
 \subsection{Blending across years and price levels}
-All three calibrated blends had lower QS than the calibrated rolling tree in July--December 2022 (\tabref{dev}). For example, the DualTimesField blend reduced QS from 29.60 to 27.72 AUD/MWh. We had already selected the weights, but these months also informed baseline selection.
+In July--December 2022 all three blends outscored the calibrated tree (\tabref{dev}). The DualTimesField blend reduced QS from 29.60 to 27.72 AUD/MWh. We fixed the weights before this comparison. Baseline selection used the same months.
 
-In 2023, the blends scored 15.20--15.31 AUD/MWh against 15.33 for the tree. In 2024, the blends scored 31.02--31.15 against 30.69 (\tabref{regional}). The small gain in 2023 was outweighed by higher losses in 2024. Across both years, the blends scored 23.11--23.22 against 23.01 for the tree.
+The blends scored 15.20--15.31 AUD/MWh in 2023 and 31.02--31.15 in 2024. The tree scored 15.33 and 30.69, respectively (\tabref{regional}). The 2024 losses outweighed the 2023 gains. Over both years the blends scored 23.11--23.22 against 23.01 for the tree.
 
 \input{tables/prices}
 

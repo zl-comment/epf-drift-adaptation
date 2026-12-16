@@ -122,7 +122,7 @@ def cold():
         lines.append(' & '.join(values) + r' \\')
     lines.extend([
         r'\bottomrule\end{tabular*}',
-        r'\par\smallskip\raggedright\bi{MAE and mean width ($W$) are in AUD/MWh. '
+        r'\par\smallskip\raggedright{}\bi{MAE and mean width ($W$) are in AUD/MWh. '
         r'Coverage ($C$) and the fractions of prices below and above each interval are percentages.}'
         r'{MAE 和平均区间宽度（$W$）的单位为 AUD/MWh。覆盖率（$C$）以及电价低于下限和高于上限的比例均以百分数表示。}',
         r'\end{minipage}\par\smallskip',

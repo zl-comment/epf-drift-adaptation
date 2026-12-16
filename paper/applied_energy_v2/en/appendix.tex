@@ -25,7 +25,9 @@ We divided each uncalibrated blend's QS by the unanchored network's QS in each p
 
 \input{tables/dev}
 
-\textbf{Comparability across periods.} In 2021, anchoring raised uncalibrated QS for DLinear, barely changed it for PatchTST and lowered it for DualTimesField (\tabref{dev}). Some network settings came from 2022 data, so the 2021 comparison is retrospective.
+\textbf{Comparability across periods.} In 2021, anchoring raised uncalibrated QS for DLinear, barely changed it for PatchTST and lowered it for DualTimesField (\tabref{dev}). TimeXer scored 24.05 AUD/MWh against 19.36 for DLinear. These comparisons are retrospective. We refitted TimeXer on earlier data with settings selected using 2022 data.
+
+We also fitted four models with fixed defaults and no regional tuning. Their uncalibrated 2021 scores were 19.59 for Linear, 23.56 for MLP, 22.87 for DDNN-JSU and 19.26 for GateTS (AUD/MWh).
 
 The July--December 2022 scores for the original DLinear and PatchTST come from baseline selection (\figref{rank}). The blend comparison used 2,592 early 2022 origins for early stopping and 1,706 for initial calibration. With this stopping rule the original networks scored 38.23 and 34.72 AUD/MWh, respectively. The main test used 4,321 and 4,393 origins for the two steps.
 
@@ -72,19 +74,21 @@ For \tabref{coverage}, we sampled every 24th forecast origin from the first test
 \input{tables/coverage}
 
 \appsection{alternatives}{Alternative calibration rules}
-\tabref{cold} starts in January 2023 without earlier errors. All three rules use the same 28-day median correction and multiplier bounds. Both adaptive rules use a learning rate of 0.03 and retention of 0.999. Sym-ACI applies a common multiplier to both sides of each interval. Their initial widths may differ. LS-ACI adjusts each tail separately.
+In \tabref{cold}, calibration began on 1 January 2023 with no prior errors. We compared the raw forecasts with four adjustments. All four apply the same 28-day correction to the median. They set a minimum initial half-width of 2 AUD/MWh. The control fixes all multipliers at one ($\kappa=1$).
 
-Rolling quantile calibration (LS-CQR) uses a 56-day history of completed forecasts. Every six hours we pool errors across leads and completed forecasts. The first update with at least 48 complete forecasts occurred at midnight on 4 January 2023. The signs and distances in Eqs.~\eqref{eq:feedback} and~\eqref{eq:interval} give the multiplier
+LS-ACI updates each tail separately. We reconstructed Sym-ACI by sharing one multiplier across both sides of each interval. Their initial half-widths may differ. For $\tau\in\{0.05,0.10\}$, the shared update replaces $r_{j,\tau}-\alpha_\tau$ in Eq.~\eqref{eq:adapt} with $r_{j,\tau}+r_{j,1-\tau}-2\tau$. Both rules use a learning rate of 0.03 and a retention factor of 0.999.
+
+Rolling quantile calibration (LS-CQR) updates the multipliers every six hours. We pool all leads from origins $t-56\times24<j\le t-24$. The multipliers remain at one until at least 48 complete forecasts are available at an update. The first such update was at midnight on 4 January 2023 (AEST). For each tail, we estimate
 \begin{equation}
- v_\tau=Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
+ v_\tau=\widehat Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
  \qquad \kappa_\tau=\clip(1+0.65(v_\tau-1),0.65,2.2).
  \label{eq:alt}
 \end{equation}
-Here $Q$ denotes a quantile at a probability between zero and one.
+Here $\widehat Q_p$ denotes the empirical quantile at probability $p$. We use $\kappa_\tau$ in place of $\exp(\ell_\tau)$ in Eq.~\eqref{eq:interval}.
 
 \input{tables/cold}
 
-LS-ACI gave anchored DLinear its lowest QS. Sym-ACI gave the lowest QS for anchored DualTimesField and its blend. \figref{mult} shows the multipliers in the main evaluation with an initial error history.
+We used 2,000 paired bootstrap draws per block length (\appref{uncertainty}). For the rolling tree, the 14-day interval for $\Delta$QS was $[-0.186,0.026]$ AUD/MWh. Relative to the fixed multipliers, LS-ACI raised 80\% coverage by 8.49 percentage points. Relative to Sym-ACI, LS-ACI brought the two miss rates closer together. Prices fell below the lower limit more often (+0.73 percentage points). The upper miss rate changed little (+0.05 points). \figref{mult} shows the main test with an initial error history.
 
 \begin{center}
 \begin{minipage}{.78\linewidth}
