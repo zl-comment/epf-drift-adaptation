@@ -57,7 +57,10 @@ def validate(kind):
 
 
 def job(name,script,argv):
-    cmd = [sys.executable,'-u','-m','scripts.ae_revision.'+script,*map(str,argv),'--out',str(OUT/name)]
+    # joblib workers need an importable module for the nested LEAR fits.
+    entry = (['-c','from scripts.ae_revision.lear2021 import main; main()']
+             if script == 'lear2021' else ['-m','scripts.ae_revision.'+script])
+    cmd = [sys.executable,'-u',*entry,*map(str,argv),'--out',str(OUT/name)]
     with (LOG/name).open('a') as log:
         print('start',time.ctime(),cmd,file=log,flush=True)
         proc = subprocess.run(cmd,cwd=REPO,stdout=log,stderr=subprocess.STDOUT)
