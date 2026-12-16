@@ -1,0 +1,62 @@
+{
+  "base_commit": "0313d2022592900bbb1c5d30aaeffe49c0d73f2f",
+  "protocol_branch": "research/ae-v2-server93-20261216",
+  "checkout_commit": null,
+  "checkout_branch": null,
+  "sources_sha256": {
+    "storage.py": "68c5f0b8470a93b9b6b70f1d0a5a61d2b0a4296043366a3a338f10728b98509a",
+    "calibration.py": "5ff0524a9fd9680d0afd8f883a211a2b274b8989fa7adebd9e39d9d7918791f4"
+  },
+  "archive_sha256": {
+    "NSW1": "bece79ee707391a3ead8176802941980deb6fd9b89e8b3950d1b7efe52d3372a",
+    "QLD1": "3d4e465e27d0cbc9e48dc03c819ca884bf5786353e7f3aa2e8c7571faebac67e",
+    "TAS1": "a06151dfbc93f8c309f241295773ce48932b8a3665445bf4e8dcd02e46f98415"
+  },
+  "numpy": "1.26.4",
+  "python": "3.11.7",
+  "regions": [
+    "NSW1",
+    "QLD1",
+    "TAS1"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "bootstrap": {
+    "block_days": [
+      7,
+      14
+    ],
+    "draws": 2000,
+    "seed": 2026,
+    "design": "paired non-overlapping calendar blocks including short final block, same draws for all regions, seeds and methods, pointwise percentile 95%"
+  },
+  "days": 731,
+  "first_day": "2023-01-01",
+  "last_day": "2024-12-31",
+  "timezone": "AEST UTC+10",
+  "assumptions": {
+    "grid_MWh": [
+      2.0,
+      18.0,
+      0.5
+    ],
+    "start_end_MWh": 10.0,
+    "max_MW": 10.0,
+    "charge_efficiency": 0.92,
+    "discharge_efficiency": 0.92,
+    "cost_AUD_per_grid_MWh_discharged": 5.0,
+    "tie": "lower next energy"
+  },
+  "convention": "365 * mean daily net. Macro capture is ratio of macro means. Tail mean averages the lowest ceil(5% * days) returns per region and seed. Loss is strictly negative. Oracle repeated only along seed axis in NPZ.",
+  "checked": [
+    "midnight issue for each non-overlapping 24-hour day",
+    "forecast schedules use only same-issue prices, excluding oracle",
+    "storage limits, terminal equality, no simultaneous charge and discharge",
+    "grid exchange, DP objective, idle lower bound and realised oracle upper bound"
+  ],
+  "legacy": "730 omitted date unreported. Matching rounded cells are a consistency check only.",
+  "omitted_dates_matching_all_52_cells": []
+}

@@ -1,0 +1,126 @@
+{
+  "status": "passed",
+  "sources_sha256": {
+    "check_storage.py": "0a92015d66f98aa08d8f56353bd04613c897aeb1100dd3ef8b69697ec5592178",
+    "storage_dispatch.npz": "52e3d4be415d50927b20e5fa68a43aa32c705789c2c7fcaa25a64d200a6b0660",
+    "storage_daily.csv": "3592910eab403c14ee2356ac4617dcf35b8e6b30e95cf8c8f9455643fae62def",
+    "storage_summary.csv": "5cac92e25ca88de0101adf4f7d0e65e20b602667ae2b5b763bc5f7b00f1299c4",
+    "storage_audit.json": "ec02c2ea4ba62a34ca92a674f528b9f231cc869df386aac58c2ee8cb857c3e32",
+    "nsw1_hourly.csv": "454ac6013d13f351c6c1edf5dde832b66a441639a9f35414c8de0d23a8c8c08f",
+    "NSW1_test_predictions.npz": "bece79ee707391a3ead8176802941980deb6fd9b89e8b3950d1b7efe52d3372a",
+    "qld1_hourly.csv": "29bfc9d1c02fc78baac77d145d3313132174559f4a3acc05ba7b42f1317d400f",
+    "QLD1_test_predictions.npz": "3d4e465e27d0cbc9e48dc03c819ca884bf5786353e7f3aa2e8c7571faebac67e",
+    "tas1_hourly.csv": "260df3603a382c1173566b089913b82586cb28d09a0efa17e289b91029178045",
+    "TAS1_test_predictions.npz": "a06151dfbc93f8c309f241295773ce48932b8a3665445bf4e8dcd02e46f98415"
+  },
+  "protocol_branch": "research/ae-v2-server93-20261216",
+  "base_commit": "0313d2022592900bbb1c5d30aaeffe49c0d73f2f",
+  "numpy": "1.26.4",
+  "start": "2023-01-01T00:00:00+10:00",
+  "end_exclusive": "2025-01-01T00:00:00+10:00",
+  "days": 731,
+  "daily_cash_rows": 94299,
+  "method": "CSV timestamps and hourly RRP, exact float32 labels, forward Bellman values for all 15 scenarios, independent energy and cash accounting",
+  "regions": {
+    "NSW1": {
+      "csv_hours": 17544,
+      "matched_labels": 420504,
+      "max_price_rounding_AUD_MWh": 0.0004557291995297419,
+      "oracle_max_gap_AUD": 5.820766091346741e-11,
+      "strategy_max_gap_AUD": 7.275957614183426e-12,
+      "cash_max_gap_AUD": 5.820766091346741e-11,
+      "oracle_annual_kAUD": 2382.06158120682,
+      "csv_oracle_annual_kAUD": 2382.0615761233285,
+      "oracle_2023_total_kAUD": 1557.8569743864784,
+      "oracle_2024_total_kAUD": 3212.7923841400566
+    },
+    "QLD1": {
+      "csv_hours": 17544,
+      "matched_labels": 420504,
+      "max_price_rounding_AUD_MWh": 0.0004557291995297419,
+      "oracle_max_gap_AUD": 2.9103830456733704e-11,
+      "strategy_max_gap_AUD": 7.275957614183426e-12,
+      "cash_max_gap_AUD": 5.820766091346741e-11,
+      "oracle_annual_kAUD": 2288.5869446486936,
+      "csv_oracle_annual_kAUD": 2288.586940178184,
+      "oracle_2023_total_kAUD": 1954.312296042325,
+      "oracle_2024_total_kAUD": 2629.1316944732785
+    },
+    "TAS1": {
+      "csv_hours": 17544,
+      "matched_labels": 420504,
+      "max_price_rounding_AUD_MWh": 0.00018229170018457808,
+      "oracle_max_gap_AUD": 5.4569682106375694e-12,
+      "strategy_max_gap_AUD": 5.4569682106375694e-12,
+      "cash_max_gap_AUD": 2.9103830456733704e-11,
+      "oracle_annual_kAUD": 929.5424546760041,
+      "csv_oracle_annual_kAUD": 929.5424555368077,
+      "oracle_2023_total_kAUD": 589.6399181677184,
+      "oracle_2024_total_kAUD": 1271.9916828409368
+    }
+  },
+  "annual": {
+    "oracle": {
+      "annual_kAUD": 1866.7303268438393,
+      "same_path_at_csv_precision_kAUD": 1866.7303239461064
+    },
+    "10@0": {
+      "annual_kAUD": 1032.6062259191945,
+      "same_path_at_csv_precision_kAUD": 1032.6062241581794
+    },
+    "10@0.25": {
+      "annual_kAUD": 1101.249064740869,
+      "same_path_at_csv_precision_kAUD": 1101.2490631947762
+    },
+    "11@0": {
+      "annual_kAUD": 1277.819962463168,
+      "same_path_at_csv_precision_kAUD": 1277.81995950519
+    },
+    "11@0.25": {
+      "annual_kAUD": 1235.478244512969,
+      "same_path_at_csv_precision_kAUD": 1235.4782417852794
+    },
+    "24@0": {
+      "annual_kAUD": 1322.9927735739834,
+      "same_path_at_csv_precision_kAUD": 1322.992771755679
+    },
+    "24@0.25": {
+      "annual_kAUD": 1292.5913913866048,
+      "same_path_at_csv_precision_kAUD": 1292.5913883083706
+    },
+    "25@0": {
+      "annual_kAUD": 1321.7991242381404,
+      "same_path_at_csv_precision_kAUD": 1321.7991223208364
+    },
+    "25@0.25": {
+      "annual_kAUD": 1266.3080200640861,
+      "same_path_at_csv_precision_kAUD": 1266.3080174958495
+    },
+    "27@0": {
+      "annual_kAUD": 1321.3199984729279,
+      "same_path_at_csv_precision_kAUD": 1321.3199958541968
+    },
+    "27@0.25": {
+      "annual_kAUD": 1290.0478266507823,
+      "same_path_at_csv_precision_kAUD": 1290.0478237087345
+    },
+    "28@0": {
+      "annual_kAUD": 1309.5275517829266,
+      "same_path_at_csv_precision_kAUD": 1309.5275489572243
+    },
+    "28@0.25": {
+      "annual_kAUD": 1298.9561954295898,
+      "same_path_at_csv_precision_kAUD": 1298.9561927807426
+    },
+    "29@0": {
+      "annual_kAUD": 1322.0697427824205,
+      "same_path_at_csv_precision_kAUD": 1322.069740623031
+    },
+    "29@0.25": {
+      "annual_kAUD": 1300.9829492947345,
+      "same_path_at_csv_precision_kAUD": 1300.98294716393
+    }
+  },
+  "tolerance_AUD": 1e-07,
+  "csv_oracle_macro_kAUD": 1866.7303239461064
+}

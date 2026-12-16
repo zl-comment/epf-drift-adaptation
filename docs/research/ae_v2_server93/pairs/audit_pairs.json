@@ -1,0 +1,1097 @@
+{
+  "script_sha256": "396da4f6feaa21251d19005ab5709f125a80038a6aadf4c84dd7f8790b290569",
+  "numpy": "1.26.4",
+  "inputs_sha256": {
+    "archive/manifest_sha256.json": "7abacac6d4201b69efc335f3b55c341d11a240c80d0079fa5bfb91ea643bbb25",
+    "test_results.json": "0fcd443e860a4cd73475b484efd61bbb9995ac159f9536475ac6c4cca19d5fda",
+    "verification.json": "80327a52e54e08c2b306af86b8aa7bfe276e3f8dd245d901836141d444127dc1",
+    "archive/predictions_2023_2024/NSW1_test_predictions.npz": "bece79ee707391a3ead8176802941980deb6fd9b89e8b3950d1b7efe52d3372a",
+    "archive/predictions_2023_2024/QLD1_test_predictions.npz": "3d4e465e27d0cbc9e48dc03c819ca884bf5786353e7f3aa2e8c7571faebac67e",
+    "archive/predictions_2023_2024/TAS1_test_predictions.npz": "a06151dfbc93f8c309f241295773ce48932b8a3665445bf4e8dcd02e46f98415"
+  },
+  "forecast_commit": "97bb32279069945cd5f35a919b10a4f3d6cfaaa9",
+  "audit": {
+    "regions": [
+      "NSW1",
+      "QLD1",
+      "TAS1"
+    ],
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "levels": [
+      0.05,
+      0.1,
+      0.5,
+      0.9,
+      0.95
+    ],
+    "n_origins": 17521,
+    "metric": "QS, candidate minus reference",
+    "block_hours": 168,
+    "n_blocks": 105,
+    "replicates": 20000,
+    "seed": 2026,
+    "p_value": "(1 + count(abs(delta_star - delta) >= abs(delta))) / (B + 1)",
+    "family": 20,
+    "adjustment": "Holm, unavailable p=1 for ranking only",
+    "archive_abs_tolerance": 0.0001
+  },
+  "lear": {
+    "regions": {},
+    "deterministic_copies_counted_once": true,
+    "threshold": 16600,
+    "legacy_available": true,
+    "legacy_file": "verification.json",
+    "archived_upper_cells": 18,
+    "status": "missing"
+  },
+  "missing_archives": [],
+  "method_checks": {
+    "DualTimesField_GlobalZ": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 33.55909905052726,
+          "abs_error": 7.349640895881748e-10
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 28.815181485576336,
+          "abs_error": 9.869545181118156e-10
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 19.04880110677169,
+          "abs_error": 3.5911895679419104e-10
+        }
+      },
+      "expected_qs": 27.14102721498544,
+      "expected_by_region": {
+        "NSW1": 33.55909905126222,
+        "QLD1": 28.81518148656329,
+        "TAS1": 19.04880110713081
+      },
+      "qs": 27.14102721429176,
+      "status": "verified"
+    },
+    "DualTimesField_GlobalZ+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 33.577030299360906,
+          "abs_error": 2.348450323097495e-09
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 27.827073858441267,
+          "abs_error": 3.1774192166267312e-09
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_GlobalZ+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 18.411910172405737,
+          "abs_error": 1.0335199362998537e-09
+        }
+      },
+      "expected_qs": 26.605338110137485,
+      "expected_by_region": {
+        "NSW1": 33.57703030170936,
+        "QLD1": 27.827073855263848,
+        "TAS1": 18.411910173439257
+      },
+      "qs": 26.605338110069304,
+      "status": "verified"
+    },
+    "DualTimesField_R3": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 32.421094338083385,
+          "abs_error": 6.63675336909364e-10
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 28.423661502516918,
+          "abs_error": 7.454730166500667e-10
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 17.48681030154456,
+          "abs_error": 7.636202781213797e-11
+        }
+      },
+      "expected_qs": 26.11052204743434,
+      "expected_by_region": {
+        "NSW1": 32.42109433741971,
+        "QLD1": 28.42366150326239,
+        "TAS1": 17.48681030162092
+      },
+      "qs": 26.11052204738162,
+      "status": "verified"
+    },
+    "DualTimesField_R3+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 32.34546106327858,
+          "abs_error": 1.918721181937144e-09
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 27.2431333078874,
+          "abs_error": 1.7376819982928282e-09
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#DualTimesField_R3+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 16.785148302492065,
+          "abs_error": 4.947580123371154e-10
+        }
+      },
+      "expected_qs": 25.457914224327414,
+      "expected_by_region": {
+        "NSW1": 32.345461061359856,
+        "QLD1": 27.243133309625083,
+        "TAS1": 16.785148301997307
+      },
+      "qs": 25.45791422455268,
+      "status": "verified"
+    },
+    "FairHPO-Static-DLinear": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/NSW1/dlinear/seed2026.npz",
+            "outputs/fair_hpo_v3_test/NSW1/dlinear/seed2027.npz",
+            "outputs/fair_hpo_v3_test/NSW1/dlinear/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/QLD1/dlinear/seed2026.npz",
+            "outputs/fair_hpo_v3_test/QLD1/dlinear/seed2027.npz",
+            "outputs/fair_hpo_v3_test/QLD1/dlinear/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/TAS1/dlinear/seed2026.npz",
+            "outputs/fair_hpo_v3_test/TAS1/dlinear/seed2027.npz",
+            "outputs/fair_hpo_v3_test/TAS1/dlinear/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 26.110171435724713,
+      "expected_by_region": {
+        "NSW1": 33.59987553858973,
+        "QLD1": 26.309583216470475,
+        "TAS1": 18.421055552113938
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-DLinear+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-DLinear+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-DLinear+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-DLinear+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-DLinear+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-DLinear+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-DLinear+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-DLinear+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-DLinear+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-DLinear+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 25.407161440983028,
+      "expected_by_region": {
+        "NSW1": 32.57257413517574,
+        "QLD1": 25.941657976865315,
+        "TAS1": 17.707252210908027
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-LGBM": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/NSW1/lightgbm/seed2026.npz",
+            "outputs/fair_hpo_v3_test/NSW1/lightgbm/seed2027.npz",
+            "outputs/fair_hpo_v3_test/NSW1/lightgbm/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/QLD1/lightgbm/seed2026.npz",
+            "outputs/fair_hpo_v3_test/QLD1/lightgbm/seed2027.npz",
+            "outputs/fair_hpo_v3_test/QLD1/lightgbm/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/TAS1/lightgbm/seed2026.npz",
+            "outputs/fair_hpo_v3_test/TAS1/lightgbm/seed2027.npz",
+            "outputs/fair_hpo_v3_test/TAS1/lightgbm/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 24.011047257784313,
+      "expected_by_region": {
+        "NSW1": 30.882085029492966,
+        "QLD1": 24.983865253614805,
+        "TAS1": 16.167191490245163
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-LGBM+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-LGBM+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-LGBM+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-LGBM+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-LGBM+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-LGBM+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-LGBM+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-LGBM+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-LGBM+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-LGBM+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 23.9619603150396,
+      "expected_by_region": {
+        "NSW1": 30.65905457917383,
+        "QLD1": 25.169347431717764,
+        "TAS1": 16.05747893422721
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-PatchTST": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/NSW1/patchtst/seed2026.npz",
+            "outputs/fair_hpo_v3_test/NSW1/patchtst/seed2027.npz",
+            "outputs/fair_hpo_v3_test/NSW1/patchtst/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/QLD1/patchtst/seed2026.npz",
+            "outputs/fair_hpo_v3_test/QLD1/patchtst/seed2027.npz",
+            "outputs/fair_hpo_v3_test/QLD1/patchtst/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/TAS1/patchtst/seed2026.npz",
+            "outputs/fair_hpo_v3_test/TAS1/patchtst/seed2027.npz",
+            "outputs/fair_hpo_v3_test/TAS1/patchtst/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 28.26573344183079,
+      "expected_by_region": {
+        "NSW1": 37.400122669723594,
+        "QLD1": 28.586250530919177,
+        "TAS1": 18.8108271248496
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-PatchTST+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-PatchTST+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-PatchTST+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-PatchTST+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-PatchTST+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-PatchTST+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-PatchTST+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-PatchTST+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-PatchTST+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-PatchTST+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 28.1181875193564,
+      "expected_by_region": {
+        "NSW1": 37.608256495949064,
+        "QLD1": 28.381519251074053,
+        "TAS1": 18.364786811046084
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-TimeXer": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/NSW1/timexer/seed2026.npz",
+            "outputs/fair_hpo_v3_test/NSW1/timexer/seed2027.npz",
+            "outputs/fair_hpo_v3_test/NSW1/timexer/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/QLD1/timexer/seed2026.npz",
+            "outputs/fair_hpo_v3_test/QLD1/timexer/seed2027.npz",
+            "outputs/fair_hpo_v3_test/QLD1/timexer/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/TAS1/timexer/seed2026.npz",
+            "outputs/fair_hpo_v3_test/TAS1/timexer/seed2027.npz",
+            "outputs/fair_hpo_v3_test/TAS1/timexer/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 29.302358777010003,
+      "expected_by_region": {
+        "NSW1": 37.765135435125195,
+        "QLD1": 31.086576583551363,
+        "TAS1": 19.055364312353447
+      },
+      "status": "missing"
+    },
+    "FairHPO-Static-TimeXer+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-TimeXer+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-TimeXer+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/NSW1/FairHPO-Static-TimeXer+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-TimeXer+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-TimeXer+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/QLD1/FairHPO-Static-TimeXer+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-TimeXer+LS-ACI/seed2026.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-TimeXer+LS-ACI/seed2027.npz",
+            "outputs/drift_adaptation_eval_2023_2024/predictions/TAS1/FairHPO-Static-TimeXer+LS-ACI/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 29.52252242966426,
+      "expected_by_region": {
+        "NSW1": 37.87545597670432,
+        "QLD1": 31.358892847886413,
+        "TAS1": 19.33321846440204
+      },
+      "status": "missing"
+    },
+    "Rolling-LEAR+CP": {
+      "regions": {
+        "NSW1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/NSW1/rolling_lear_cp/seed2026.npz",
+            "outputs/fair_hpo_v3_test/NSW1/rolling_lear_cp/seed2027.npz",
+            "outputs/fair_hpo_v3_test/NSW1/rolling_lear_cp/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "QLD1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/QLD1/rolling_lear_cp/seed2026.npz",
+            "outputs/fair_hpo_v3_test/QLD1/rolling_lear_cp/seed2027.npz",
+            "outputs/fair_hpo_v3_test/QLD1/rolling_lear_cp/seed2028.npz"
+          ],
+          "status": "missing"
+        },
+        "TAS1": {
+          "sources": {},
+          "missing": [
+            "outputs/fair_hpo_v3_test/TAS1/rolling_lear_cp/seed2026.npz",
+            "outputs/fair_hpo_v3_test/TAS1/rolling_lear_cp/seed2027.npz",
+            "outputs/fair_hpo_v3_test/TAS1/rolling_lear_cp/seed2028.npz"
+          ],
+          "status": "missing"
+        }
+      },
+      "expected_qs": 30.04838824290172,
+      "expected_by_region": {
+        "NSW1": 40.918008835463645,
+        "QLD1": 25.673450648569013,
+        "TAS1": 23.553705244672503
+      },
+      "status": "missing"
+    },
+    "Route1_RollLGBM": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 30.40275264952132,
+          "abs_error": 2.366277840337716e-09
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 23.72274006495586,
+          "abs_error": 9.555911617553647e-10
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 14.93436339921751,
+          "abs_error": 4.504503436919549e-10
+        }
+      },
+      "expected_qs": 23.01995203727785,
+      "expected_by_region": {
+        "NSW1": 30.402752647155044,
+        "QLD1": 23.722740065911452,
+        "TAS1": 14.93436339876706
+      },
+      "qs": 23.01995203789823,
+      "status": "verified"
+    },
+    "Route1_RollLGBM+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 30.586048946160165,
+          "abs_error": 9.866738537311903e-10
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 23.568845324201767,
+          "abs_error": 2.1320083476439322e-09
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Route1_RollLGBM+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 14.880783740036863,
+          "abs_error": 1.5195311675597623e-10
+        }
+      },
+      "expected_qs": 23.01189267046406,
+      "expected_by_region": {
+        "NSW1": 30.58604894517349,
+        "QLD1": 23.568845326333776,
+        "TAS1": 14.88078373988491
+      },
+      "qs": 23.011892670132934,
+      "status": "verified"
+    },
+    "Unified_Full+LS-ACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 30.39077805700779,
+          "abs_error": 6.510205707854766e-10
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 24.124535135164933,
+          "abs_error": 1.1578755731989077e-09
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full+LS-ACI__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full+LS-ACI__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full+LS-ACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 15.057692203773577,
+          "abs_error": 2.440021518168578e-10
+        }
+      },
+      "expected_qs": 23.191001798398478,
+      "expected_by_region": {
+        "NSW1": 30.39077805765881,
+        "QLD1": 24.124535134007058,
+        "TAS1": 15.057692203529575
+      },
+      "qs": 23.191001798648763,
+      "status": "verified"
+    },
+    "Unified_Full_NoACI": {
+      "regions": {
+        "NSW1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full_NoACI__seed2026",
+            "2027": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full_NoACI__seed2027",
+            "2028": "archive/predictions_2023_2024/NSW1_test_predictions.npz#Unified_Full_NoACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 30.34319838607919,
+          "abs_error": 7.694715975503641e-10
+        },
+        "QLD1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full_NoACI__seed2026",
+            "2027": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full_NoACI__seed2027",
+            "2028": "archive/predictions_2023_2024/QLD1_test_predictions.npz#Unified_Full_NoACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 24.757767660921147,
+          "abs_error": 1.943135430337861e-09
+        },
+        "TAS1": {
+          "sources": {
+            "2026": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full_NoACI__seed2026",
+            "2027": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full_NoACI__seed2027",
+            "2028": "archive/predictions_2023_2024/TAS1_test_predictions.npz#Unified_Full_NoACI__seed2028"
+          },
+          "missing": [],
+          "status": "verified",
+          "qs": 15.199120994512837,
+          "abs_error": 3.3016789302564575e-10
+        }
+      },
+      "expected_qs": 23.4333623461568,
+      "expected_by_region": {
+        "NSW1": 30.34319838530972,
+        "QLD1": 24.75776765897801,
+        "TAS1": 15.19912099418267
+      },
+      "qs": 23.433362347171055,
+      "status": "verified"
+    }
+  },
+  "pairs": [
+    {
+      "id": 1,
+      "label": "Tier1: DualTimesField_R3 vs DualTimesField_GlobalZ",
+      "cand": "DualTimesField_R3",
+      "ref": "DualTimesField_GlobalZ",
+      "archived_qs_diff": -1.030505167551098,
+      "p_two_sided": 0.0013499325033748313,
+      "p_holm": 0.0215989200539973,
+      "delta_qs": -1.0305051669101395,
+      "control_2000": [
+        -1.0305051669101395,
+        -1.665752966328354,
+        -0.38261205859135744
+      ],
+      "control_max_abs_error": 2.1471653344207198e-09,
+      "status": "verified",
+      "ci95_pointwise": [
+        -1.6537390443224527,
+        -0.3943104672252505
+      ],
+      "exceedances": 26,
+      "holm_multiplier": 16,
+      "reject_holm_05": true
+    },
+    {
+      "id": 2,
+      "label": "Tier1: DualTimesField_R3 vs FairHPO-Static-DLinear",
+      "cand": "DualTimesField_R3",
+      "ref": "FairHPO-Static-DLinear",
+      "archived_qs_diff": 0.000350611709624582,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-DLinear"
+      ]
+    },
+    {
+      "id": 3,
+      "label": "Tier1: DualTimesField_R3 vs FairHPO-Static-PatchTST",
+      "cand": "DualTimesField_R3",
+      "ref": "FairHPO-Static-PatchTST",
+      "archived_qs_diff": -2.155211394396451,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-PatchTST"
+      ]
+    },
+    {
+      "id": 4,
+      "label": "Tier1: DualTimesField_R3 vs FairHPO-Static-TimeXer",
+      "cand": "DualTimesField_R3",
+      "ref": "FairHPO-Static-TimeXer",
+      "archived_qs_diff": -3.1918367295756624,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-TimeXer"
+      ]
+    },
+    {
+      "id": 5,
+      "label": "Tier1: DualTimesField_R3 vs FairHPO-Static-LGBM",
+      "cand": "DualTimesField_R3",
+      "ref": "FairHPO-Static-LGBM",
+      "archived_qs_diff": 2.0994747896500283,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-LGBM"
+      ]
+    },
+    {
+      "id": 6,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs DualTimesField_R3",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "DualTimesField_R3",
+      "archived_qs_diff": -0.6526078231069207,
+      "p_two_sided": 4.999750012499375e-05,
+      "p_holm": 0.000999950002499875,
+      "delta_qs": -0.6526078228289421,
+      "control_2000": [
+        -0.6526078228289421,
+        -0.7851653060928464,
+        -0.5148590544858636
+      ],
+      "control_max_abs_error": 9.936131917243074e-10,
+      "status": "verified",
+      "ci95_pointwise": [
+        -0.7886349194180653,
+        -0.5186795591628188
+      ],
+      "exceedances": 0,
+      "holm_multiplier": 20,
+      "reject_holm_05": true
+    },
+    {
+      "id": 7,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs DualTimesField_GlobalZ+LS-ACI",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "DualTimesField_GlobalZ+LS-ACI",
+      "archived_qs_diff": -1.1474238858100703,
+      "p_two_sided": 0.000599970001499925,
+      "p_holm": 0.010199490025498725,
+      "delta_qs": -1.1474238855166223,
+      "control_2000": [
+        -1.1474238855166223,
+        -1.7950791707049911,
+        -0.44056620014905457
+      ],
+      "control_max_abs_error": 3.046608798573658e-09,
+      "status": "verified",
+      "ci95_pointwise": [
+        -1.783657967460657,
+        -0.47019721030443073
+      ],
+      "exceedances": 11,
+      "holm_multiplier": 17,
+      "reject_holm_05": true
+    },
+    {
+      "id": 8,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs FairHPO-Static-DLinear+LS-ACI",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "FairHPO-Static-DLinear+LS-ACI",
+      "archived_qs_diff": 0.0507527833443903,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-DLinear+LS-ACI"
+      ]
+    },
+    {
+      "id": 9,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs FairHPO-Static-PatchTST+LS-ACI",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "FairHPO-Static-PatchTST+LS-ACI",
+      "archived_qs_diff": -2.660273295028984,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-PatchTST+LS-ACI"
+      ]
+    },
+    {
+      "id": 10,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs FairHPO-Static-TimeXer+LS-ACI",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "FairHPO-Static-TimeXer+LS-ACI",
+      "archived_qs_diff": -4.06460820533684,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-TimeXer+LS-ACI"
+      ]
+    },
+    {
+      "id": 11,
+      "label": "Tier2: DualTimesField_R3+LS-ACI vs FairHPO-Static-LGBM+LS-ACI",
+      "cand": "DualTimesField_R3+LS-ACI",
+      "ref": "FairHPO-Static-LGBM+LS-ACI",
+      "archived_qs_diff": 1.495953909287816,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-LGBM+LS-ACI"
+      ]
+    },
+    {
+      "id": 12,
+      "label": "Tier3: Route1_RollLGBM vs FairHPO-Static-LGBM",
+      "cand": "Route1_RollLGBM",
+      "ref": "FairHPO-Static-LGBM",
+      "archived_qs_diff": -0.9910952205064595,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-LGBM"
+      ]
+    },
+    {
+      "id": 13,
+      "label": "Tier3: Route1_RollLGBM+LS-ACI vs Route1_RollLGBM",
+      "cand": "Route1_RollLGBM+LS-ACI",
+      "ref": "Route1_RollLGBM",
+      "archived_qs_diff": -0.008059366813790334,
+      "p_two_sided": 0.9403029848507575,
+      "p_holm": 1.0,
+      "delta_qs": -0.008059367765297892,
+      "control_2000": [
+        -0.008059367765297892,
+        -0.22601873991230628,
+        0.19443979319076654
+      ],
+      "control_max_abs_error": 1.9181667088030707e-09,
+      "status": "verified",
+      "ci95_pointwise": [
+        -0.22607959845935505,
+        0.1949271817201816
+      ],
+      "exceedances": 18806,
+      "holm_multiplier": 14,
+      "reject_holm_05": false
+    },
+    {
+      "id": 14,
+      "label": "Tier3: Route1_RollLGBM+LS-ACI vs Rolling-LEAR+CP",
+      "cand": "Route1_RollLGBM+LS-ACI",
+      "ref": "Rolling-LEAR+CP",
+      "archived_qs_diff": -7.0364955724376586,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "Rolling-LEAR+CP"
+      ]
+    },
+    {
+      "id": 15,
+      "label": "Tier3: Route1_RollLGBM+LS-ACI vs FairHPO-Static-LGBM+LS-ACI",
+      "cand": "Route1_RollLGBM+LS-ACI",
+      "ref": "FairHPO-Static-LGBM+LS-ACI",
+      "archived_qs_diff": -0.9500676445755412,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-LGBM+LS-ACI"
+      ]
+    },
+    {
+      "id": 16,
+      "label": "Tier3: Unified_Full+LS-ACI vs Unified_Full_NoACI",
+      "cand": "Unified_Full+LS-ACI",
+      "ref": "Unified_Full_NoACI",
+      "archived_qs_diff": -0.24236054775831897,
+      "p_two_sided": 4.999750012499375e-05,
+      "p_holm": 0.000999950002499875,
+      "delta_qs": -0.2423605485222919,
+      "control_2000": [
+        -0.2423605485222919,
+        -0.3333783382045364,
+        -0.13639459705375964
+      ],
+      "control_max_abs_error": 7.639729404651519e-10,
+      "status": "verified",
+      "ci95_pointwise": [
+        -0.33536826917760576,
+        -0.1441424042210536
+      ],
+      "exceedances": 0,
+      "holm_multiplier": 19,
+      "reject_holm_05": true
+    },
+    {
+      "id": 17,
+      "label": "Tier3: Unified_Full+LS-ACI vs DualTimesField_R3+LS-ACI",
+      "cand": "Unified_Full+LS-ACI",
+      "ref": "DualTimesField_R3+LS-ACI",
+      "archived_qs_diff": -2.2669124259289366,
+      "p_two_sided": 4.999750012499375e-05,
+      "p_holm": 0.000999950002499875,
+      "delta_qs": -2.2669124259039157,
+      "control_2000": [
+        -2.2669124259039157,
+        -2.5879884193476075,
+        -1.9891872122540069
+      ],
+      "control_max_abs_error": 6.602554059043086e-10,
+      "status": "verified",
+      "ci95_pointwise": [
+        -2.573275502675617,
+        -1.995003370654214
+      ],
+      "exceedances": 0,
+      "holm_multiplier": 18,
+      "reject_holm_05": true
+    },
+    {
+      "id": 18,
+      "label": "Tier3: Unified_Full+LS-ACI vs Route1_RollLGBM+LS-ACI",
+      "cand": "Unified_Full+LS-ACI",
+      "ref": "Route1_RollLGBM+LS-ACI",
+      "archived_qs_diff": 0.17910912793442088,
+      "p_two_sided": 0.30518474076296187,
+      "p_holm": 1.0,
+      "delta_qs": 0.17910912851583263,
+      "control_2000": [
+        0.17910912851583263,
+        -0.1407098503734791,
+        0.5832223901425828
+      ],
+      "control_max_abs_error": 1.8440100557626238e-09,
+      "status": "verified",
+      "ci95_pointwise": [
+        -0.14179276212098155,
+        0.5482575595368373
+      ],
+      "exceedances": 6103,
+      "holm_multiplier": 15,
+      "reject_holm_05": false
+    },
+    {
+      "id": 19,
+      "label": "Tier3: Unified_Full+LS-ACI vs FairHPO-Static-LGBM",
+      "cand": "Unified_Full+LS-ACI",
+      "ref": "FairHPO-Static-LGBM",
+      "archived_qs_diff": -0.820045459385829,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "FairHPO-Static-LGBM"
+      ]
+    },
+    {
+      "id": 20,
+      "label": "Tier3: Unified_Full+LS-ACI vs Rolling-LEAR+CP",
+      "cand": "Unified_Full+LS-ACI",
+      "ref": "Rolling-LEAR+CP",
+      "archived_qs_diff": -6.857386444503238,
+      "p_two_sided": null,
+      "p_holm": null,
+      "status": "unavailable",
+      "unavailable": [
+        "Rolling-LEAR+CP"
+      ]
+    }
+  ],
+  "verified_pairs": 7,
+  "lear_events_sha256": "6c09e5b23f47bf6e5587e86e7f4fb07c7fa32a68e079b379952b06a08bfcdd2b"
+}
