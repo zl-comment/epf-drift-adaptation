@@ -1,0 +1,70 @@
+{
+  "design": {
+    "fold": "2021",
+    "seed": 2026,
+    "model": "gatets_adapter",
+    "region": "NSW1",
+    "params": {
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.1,
+      "adapter_hidden": 64,
+      "lr_scheduler": "cosine",
+      "adapter_type": "nonlinear"
+    },
+    "source_fingerprint": "7027ed7d31848f298847a483f8c880098930efbb04ece651d7cd99c4ace481e7",
+    "training": {
+      "epochs": 100,
+      "patience": 15,
+      "batch_size": 256,
+      "fit_internal_asinh": false
+    },
+    "trial": 0,
+    "hpo": false,
+    "splits": {
+      "train": {
+        "n": 50114,
+        "first_origin": 1420293600,
+        "last_target": 1600866000,
+        "sample_hash": "7a00376cd82748d9a15d03e4a6241a523bee9c3d0421cc509b9664d9d573c0cf",
+        "input_hash": "343cd0cb6b415b6021a1cebc04fab967a77c540a735afb7c82a6356a3b4e916a",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      },
+      "early_stop": {
+        "n": 1009,
+        "first_origin": 1600869600,
+        "last_target": 1604581200,
+        "sample_hash": "dae9b2d963bded964ab79495dbcfe352d59e9329d2d6ff1cf05cfa50255a1b68",
+        "input_hash": "9ea0082ae7d70934c859fa313fa91286489297c053380a441c8d85d66b916a3e",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      },
+      "eval": {
+        "n": 8737,
+        "first_origin": 1609423200,
+        "last_target": 1640955600,
+        "sample_hash": "086329ca9bf0850a2eadc1c0c9b766a657879edb116dfdab1279c311d7dd8d6f",
+        "input_hash": "c392bcd32245965fe0c68d218e4ec0b60d419c709b07fedc0698728294189f78",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      }
+    },
+    "calibration": "none",
+    "attention": "math_sdpa"
+  },
+  "metrics": {
+    "qs": 16.235901743990638,
+    "mae": 27.066761385848007,
+    "cov80": 0.7469478463240624,
+    "width80": 74.25590994489475,
+    "cov90": 0.853825683873183,
+    "width90": 105.73057795398681,
+    "rmse_pooled": 164.3265003313766
+  },
+  "details": {
+    "best_epoch": 11,
+    "epochs_executed": 27
+  },
+  "predictions_sha256": "7a312b1c6020da382aeb415cb9c3214212333151079545f19d8c9d6ae5d82338",
+  "device": "cuda:3",
+  "torch": "2.1.2+cu121",
+  "numpy": "1.26.4"
+}

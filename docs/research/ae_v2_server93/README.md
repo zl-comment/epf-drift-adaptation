@@ -27,18 +27,37 @@
 ## 可核实的结果与限制
 
 - **02** 最终记录中的 18 次按每个预测起点和提前期的最大分位数计算。早期记录中的 26 次缺少逐点明细，暂不归因于负价。塔斯马尼亚州最低点预测为 −61,386 AUD/MWh，因此把所有预测截断至 [−1,000, 16,600] 只衡量双侧截断的综合影响。
+- **10** [审计记录](calibration/calibration_audit.json)和[旧表核对](calibration/calibration_table_D_check.csv)覆盖 63 个地区、种子和预测方法组合。旧表 140 项在原精度下均相符。新版附录 D 列出[七种预测和五种规则](calibration/calibration_summary.csv)，保留[315 条分地区与种子结果](calibration/calibration_runs.csv)及[七日、十四日分块的逐项区间](calibration/calibration_paired.csv)。以滚动树为例，LS-ACI 减 Sym-ACI 的 QS 为 −0.07464 AUD/MWh。七日分块区间为 [−0.17729, 0.01942]，十四日为 [−0.18609, 0.02637]。七种预测在两种分块下的逐项区间都包含零。主测试的 78.4% 使用历史误差初始化，冷启动的 78.3% 属于另一项比较。
+- **11** [TimeXer](timexer/summary_7aac56c358ad.json)沿用按地区选定的配置，2021 年三区等权 QS 为 24.05 AUD/MWh。[固定默认参数](defaults/summary_ddnn_jsu_linear_mlp.json)下 Linear、MLP 和 DDNN-JSU 分别为 19.59、23.56 和 22.87。固定配置实验未经分地区筛选，均以种子 2026 和每区 8,737 个起点计算。所有新评分都来自回溯性对照。原始未完成的 defaults/summary.json 保留在服务器，完整的三模型汇总以文件名为准。
 - **13** [重采样结果](pairs/audit_pairs.json)中 7 组与存档的原 2,000 次重采样结果相符。再次使用 20,000 次居中重采样并保留 20 组校正范围后，5 组通过 5% 阈值。模型 25 对 24、28 对 25 均未通过。其余 13 组缺少原始基线预测。缺项列在 JSON 的 `method_checks`，需要静态 LightGBM、DLinear、PatchTST、TimeXer 原始及校准预测和滚动 LEAR 预测。未来如恢复原件，先核对区域评分与样本时间，再重新计算。
 - **15** [首轮计时](trees/NSW1_timing.json)和[配置](trees/run.json)仅代表共享服务器上新南威尔士州的 2022 年下半年首轮。LightGBM 4.6.0 使用 16 个 CPU 线程，120 个模型的重估耗时 255.3 秒。预热 5 次后计时 100 次，单起点推理中位数为 7.54 毫秒，加上校准为 7.93 毫秒，后者第 95 百分位数为 9.41 毫秒。未含特征提取和超参数选择。
 - **19** [汇总结果](storage/storage_summary.csv)、[收益差与区间](storage/storage_paired.csv)、[删日检验](storage/storage_730_check.csv)和[独立复核](storage/storage_check.json)取代缺少逐日证据的旧表。独立核对 94,299 条日现金流，逐小时价格由原始 CSV 核实，前向与后向最优值吻合。完全预知价格时年化净收益为 1,866.7 千澳元。任意删去一个共同日期后的范围为 1,767.3 至 1,869.0 千澳元，无法还原旧值 1,270.9。不能单独归因于多算一天，也无法确认旧实现为何不同。风险系数为 0.25 时，只有 PatchTST 融合相对校准树的收益增量逐项区间完全高于零。三个尾部均值差的区间均包含零。
 - **20** 价格单变量的 DLinear 共 5 个市场、2 种输入方案、3 个种子，30 次拟合。校准后，局部缩放与压缩相对全局标准化的 QS 差值在北欧、法国和比利时为负，在 PJM 和德国为正。后两者区间含零。没有测试预调度锚定在国外的效果。
 
+## GateTS 故障定位与复现
+
+修复分支为 `research/ae-v2-gatets-20261216`，起点为 `1335401eaf4aed4b2f07197cb8f01683f6b97a93`。原版运行目录 `repo` 继续供其他模型使用。修订后的独立源码目录为 `repo_gate`。Git 导出目录没有 .git，因此原始运行记录中的 checkout 字段为空。下列提交、摘要内逐文件 SHA-256 和训练记录中的 source_fingerprint 共同标识实验。
+
+1. 在 server93 的 RTX 4090、PyTorch 2.1.2+cu121 上用 `0e65780` [重放 NSW1](gate_trace/nsw.json)。第 5,975 次更新前，输入、预测和损失（0.0222855）均有限。首层自注意力的输出梯度有限，输入端反传出现 3,456 个非有限值。五组参数的梯度受影响。原训练器直到下一批前向传播才报告损失非有限。
+2. 在修订后代码中临时恢复旧注意力路径，用提交 `fe912e0` [独立重放算子](gate_trace/kernel.json)，再次定位到第 31 轮第 95 批。固定查询、键、值和输出端梯度，四者均有限。默认路径 `ScaledDotProductEfficientAttentionBackward0` 的查询、键、值梯度分别有 12、864、864 个非有限元素。数学实现的三项均为零。该对照定位到此环境下的计算路径，不能据此断定所有版本均有同一问题。
+3. `0b64770` 在 Adam 更新前检查梯度范数，`fd82648` 只为 GateTS 的 CUDA 主干启用数学注意力实现。保留原始上游源码、模型结构、批量 256、种子 2026、学习率 0.001、早停规则和原数据。未跳过批次，未用零替换非有限值。不同后端可能采用不同的 dropout 掩码。server93 的训练器和 GateTS 测试共 21 项通过。
+4. 三区均从头拟合。主进程用 `defaults2021.py --models gatets_adapter` 汇总，`f7baeda` 的 `gate_worker.py` 预先拟合 QLD1 和 TAS1，文件 SHA-256 为 `0c908f06895651380e915debf462c00e78782668a56f32f93de4147728b0bf18`。主进程逐项验证配置、代码指纹和预测校验值，已完成地区无需重复训练。为减轻内存整理阻塞，仅对新进程关闭透明大页并使用有可用内存的处理器节点。
+
+[GateTS 的 2021 年回测](gatefix/summary_gatets_adapter.json)在 23:53 完成。NSW1、QLD1、TAS1 分别训练 27、25、45 轮，QS 为 16.23590、31.87535、9.66048 AUD/MWh，等权平均为 19.25724。三区训练源码指纹一致，均为 `7027ed7d31848f298847a483f8c880098930efbb04ece651d7cd99c4ace481e7`。原测试期结果保持不变。
+
+用 [check_2021.py](../../../scripts/ae_revision/check_2021.py) 在 server93 核验五种模型共 15 份预测的哈希、时间范围、价格一致性、分位数顺序、各地区评分及均值。核验脚本 SHA-256 为 `0dd2a752407be1199185f0fa27147418f428a97ae95fbc2f41ba16e0a608d01d`。TimeXer 和三种旧默认参数对照的 69、70 个文件逐项匹配 `1335401`。两次诊断各 71 个文件和修复后拟合 70 个文件分别匹配 `0e65780`、`fe912e0` 和 `f7baeda`。以下命令从 `repo_gate` 运行，只读结果。
+
+```sh
+python scripts/ae_revision/check_2021.py ../out/timexer/summary_7aac56c358ad.json ../out/defaults/summary_ddnn_jsu_linear_mlp.json ../out/gatefix/summary_gatets_adapter.json
+```
+
 ## 后台计算
 
-工作目录的 `logs` 存放运行记录，`out` 存放任务输出。本次最后核查为 2026 年 12 月 16 日 23:10（北京时间）。校准重放完成 53/63 个地区、种子与预测底座组合，仍以原表 D.1 为准。三种网络、两组滚动树任务和历史基线仍在运行。已提交的结果按表中所列范围使用，单地区或单种子的临时文件不合并到论文主结果。未创建周期任务。原始一次性盲测没有重启。
+截至 2026 年 12 月 16 日 23:54（北京时间），server93 的 `logs` 存放运行记录，`out` 存放输出。校准重放已完成 63/63。三种网络的消融共完成 26/108 项，其中 DLinear 10、PatchTST 8、DualTimesField 8。新南威尔士州的树模型在首轮计时之外完成了 13/19 个任务，另两地尚无完整评分。XGBoost 完成 1/3 个地区，滚动 LEAR 已保存 4/183 个周度结果（含预热），日志多次出现 Lasso 未收敛警告。保留原协议与后台进程，未建自动跟进任务。未将未完成的地区或周次作为三区结果写入稿件，未重启原始一次性测试。
 
 | 问题 | 服务器输出子目录 | 完成后核验 |
 | --- | --- | --- |
 | 08 | `out/dlinear/2021`、`out/patchtst`、`out/full` 及相应 2022H2 结果 | 各模型两折、三区、六个对照。分折报告，外层无仿射归一化与完整可学习 RevIN 有别。DLinear 目录根部的 summary.json 是五市场实验，澳洲汇总名为 summary_*.json。 |
 | 09、15 | `out/trees` 及 `out/trees_other` | 队列参数 trees 对应 NSW1，trees_other 对应 QLD1、TAS1。合并时对三区等权，不能对两个组均值直接平均。 |
-| 11 | `out/timexer`、`out/xgb`、`out/lear`、`out/defaults` | 只有全部区域结束才报告各模型的汇总。初次 LEAR 子进程无法反序列化周度拟合函数，提交 e93e2c9 修复入口后继续运行，恢复记录为 logs/lear_resume.queue。 |
-| 10 | `out/calibration` | 查看 calibration_audit.json 及 140 项原表单元格核对。检查新计算的标准差分母和对称缩放定义。 |
+| 11 | `out/timexer`、`out/xgb`、`out/lear`、`out/defaults`、`out/gatefix` | 只有全部区域结束才报告各模型的汇总。初次 LEAR 子进程无法反序列化周度拟合函数，提交 e93e2c9 修复入口后继续运行，恢复记录为 logs/lear_resume.queue。 |
+| 10 | `out/calibration` | 已全部核对。新表按 35 个组合展示均值，原表标准差按总体分母复核。 |
