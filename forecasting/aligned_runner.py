@@ -271,7 +271,7 @@ def fit_neural(kind, train, selection, evaluation, config, *, seed=2026,
         model.train()
         if hasattr(model, 'set_epoch'):
             model.set_epoch(epoch)
-        for values in train_loader:
+        for batch_id, values in enumerate(train_loader, 1):
             batch = {k: v.to(device) for k, v in values.items()}
             optimizer.zero_grad(set_to_none=True)
             q, output = _forward(model, kind, batch)
@@ -282,9 +282,18 @@ def fit_neural(kind, train, selection, evaluation, config, *, seed=2026,
                 error = batch['target_quantile'] - q
                 loss = torch.maximum(levels * error, (levels - 1) * error).mean()
             if not torch.isfinite(loss):
-                raise FloatingPointError(f'Non-finite {kind} loss')
+                raise FloatingPointError(
+                    f'Non-finite {kind} loss at epoch {epoch + 1}, batch {batch_id}, seed {seed}')
             loss.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), 1.)
+            # An invalid gradient can corrupt Adam's state even when this loss is finite.
+            try:
+                nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+            except RuntimeError as exc:
+                if 'non-finite' not in str(exc):
+                    raise
+                raise FloatingPointError(
+                    f'Non-finite {kind} gradient norm at epoch {epoch + 1}, batch {batch_id}, seed {seed}'
+                ) from exc
             optimizer.step()
             count = batch['target_price'].shape[0]
             loss_sum += float(loss.detach()) * count

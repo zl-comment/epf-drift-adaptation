@@ -164,3 +164,22 @@ def test_preload_gpu_budget_reserves_memory_without_allocating(monkeypatch):
     assert not _preload_allowed(torch.device('cuda'), 'auto', 4 * 1024 ** 3)
     with pytest.raises(MemoryError, match='memory'):
         _preload_allowed(torch.device('cuda'), True, 4 * 1024 ** 3)
+
+
+def test_nonfinite_gradient_stops_before_optimizer_update(monkeypatch):
+    import forecasting.aligned_runner as runner
+    train, selection, evaluation = split(0, 1), split(100000, 2), split(200000, 3)
+
+    def invalid_backward(model, kind, batch):
+        q, extra = _forward(model, kind, batch)
+        assert torch.isfinite(q).all()
+        q.register_hook(lambda grad: torch.full_like(grad, float("nan")))
+        return q, extra
+
+    def forbidden_update(*args, **kwargs):
+        pytest.fail("Adam must not update parameters or moments with invalid gradients")
+
+    monkeypatch.setattr(runner, "_forward", invalid_backward)
+    monkeypatch.setattr(torch.optim.Adam, "step", forbidden_update)
+    with pytest.raises(FloatingPointError, match="gradient norm at epoch 1, batch 1, seed 2026"):
+        fit_neural("linear", train, selection, evaluation, {"training": {}}, epochs=1, batch_size=6)
