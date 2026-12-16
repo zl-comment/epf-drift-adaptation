@@ -1,6 +1,5 @@
 """Typeset stored server93 estimates. No numerical experiments or source data reads."""
 import csv
-import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,4 +77,7 @@ def cold():
 
 if __name__=='__main__':
     battery()
-    cold()
+    if (RESULTS / 'calibration/calibration_audit.json').is_file():
+        cold()
+    else:
+        print('Keeping the existing calibration table until the replay has been verified.')
