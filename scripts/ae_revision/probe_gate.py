@@ -1,8 +1,10 @@
 """Locate the first invalid GateTS operation on the 2021 training split.
 
-Run from the 1335401 baseline with this diagnostic added. Never publish a score.
+Only the diagnostic disables the production fallback to reproduce the old path.
+No predictions or scores are exported.
 The hooks do not consume random numbers or alter model inputs or gradients.
 """
+from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 import argparse
@@ -13,6 +15,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import defaults2021 as d
 from forecasting import aligned_runner as ar
+from forecasting.gatets import model as gate
 
 BASE = "1335401eaf4aed4b2f07197cb8f01683f6b97a93"
 BRANCH = "research/ae-v2-gatets-20261216"
@@ -61,16 +64,42 @@ def main():
         return q, out
 
     def guard(params, *args, **kwargs):
-        norm = clip(params, *args, **kwargs, error_if_nonfinite=True)
+        kwargs["error_if_nonfinite"] = True
+        norm = clip(params, *args, **kwargs)
         if report["step"] % 200 == 0:
             print(report["step"], float(norm), flush=True)
         return norm
+
+    def compare_operator(saved):
+        # Same Q/K/V tensors and incoming cotangent, without the residual path,
+        # loss or any expert. Restore RNG state, though kernels may draw different
+        # dropout masks. Never propagate the resulting gradients to the model.
+        args, kwargs, g, rng = saved
+        qkv = [x.detach().requires_grad_() for x in args[:3]]
+        details = dict(inputs=[stats(x) for x in qkv], incoming=stats(g))
+        for tag, fused in (("default", True), ("math_only", False)):
+            torch.cuda.set_rng_state(rng, a.device)
+            with torch.backends.cuda.sdp_kernel(enable_flash=fused, enable_mem_efficient=fused,
+                                                enable_math=True):
+                y = torch.nn.functional.scaled_dot_product_attention(*qkv, *args[3:], **kwargs)
+                dq, dk, dv = torch.autograd.grad(y, qkv, g)
+            details[tag] = dict(grad_fn=type(y.grad_fn).__name__, output=stats(y),
+                                d_query=stats(dq), d_key=stats(dk), d_value=stats(dv))
+        return details
 
     def replay(math):
         m, batch = state["model"], state["batch"]
         m.zero_grad(set_to_none=True)
         torch.cuda.set_rng_state(state["rng"], a.device)
         trace = {}
+        attention = torch.nn.functional.scaled_dot_product_attention
+        saved = []
+        def capture(*args, **kwargs):
+            rng = torch.cuda.get_rng_state(a.device)
+            y = attention(*args, **kwargs)
+            y.register_hook(lambda g: saved.append((args, kwargs, g.detach(), rng)))
+            return y
+
         def hook(name):
             def record(module, inputs, output):
                 y = output[0] if isinstance(output, tuple) else output
@@ -88,7 +117,8 @@ def main():
         try:
             with torch.backends.cuda.sdp_kernel(enable_flash=not math, enable_mem_efficient=not math,
                                                 enable_math=True):
-                q, _ = forward(m, model_id, batch)
+                with patch.object(torch.nn.functional, "scaled_dot_product_attention", capture):
+                    q, _ = forward(m, model_id, batch)
                 error = batch["target_quantile"] - q
                 levels = torch.tensor(ar.QUANTILE_LEVELS, device=q.device, dtype=q.dtype)
                 loss = torch.maximum(levels * error, (levels - 1) * error).mean()
@@ -99,15 +129,27 @@ def main():
         finally:
             for handle in handles:
                 handle.remove()
+        if not math:
+            # Only the first attention uses need_weights=False in this backbone.
+            single, = saved
+            trace["operator"] = compare_operator(single)
         return trace
 
-    try:
+    def reproduce():
         with patch.object(ar, "_forward", run), patch.object(torch.nn.utils, "clip_grad_norm_", guard):
             d._run_single_trial(model_id, trial, *(parts[k] for k in d.dev.ROLES), cfg,
                                 seed=d.SEED, device=a.device, neural_overrides=d.TRAIN)
-    except (FloatingPointError, RuntimeError) as e:
-        if "Non-finite forward" not in str(e) and "non-finite" not in str(e):
-            raise
+    def diagnose():
+        try:
+            reproduce()
+        except (FloatingPointError, RuntimeError) as e:
+            handle(e)
+        else:
+            report["stage"] = "not_reproduced"
+
+    def handle(e):
+        if "non-finite" not in str(e).lower():
+            raise e
         report.setdefault("stage", "gradient_norm")
         report.update(reason=str(e), inputs_at_failure={k: stats(v) for k, v in state["batch"].items()
                                                       if v.numel()})
@@ -115,8 +157,8 @@ def main():
         report["default"] = replay(False)
         report["math_only"] = replay(True)
         print(report["default"], report["math_only"], flush=True)
-    else:
-        report["stage"] = "not_reproduced"
+    with patch.object(gate, "_attention_context", lambda device: nullcontext()):
+        diagnose()
     d.dev.write_json(a.output, report)
 
 
