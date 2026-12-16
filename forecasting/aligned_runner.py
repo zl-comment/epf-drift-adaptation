@@ -11,6 +11,7 @@ import argparse
 import copy
 import hashlib
 import json
+import logging
 from importlib.metadata import version
 import platform
 from pathlib import Path
@@ -330,6 +331,9 @@ def fit_neural(kind, train, selection, evaluation, config, *, seed=2026,
             'selection_metric': selection_metric, 'best_epoch': best_epoch,
             'best_selection_value': best_value, 'stale_epochs': stale,
             'seconds': time.monotonic() - epoch_started})
+        logging.getLogger(__name__).info(
+            "%s epoch %d, train loss %.8g, selection %.8g, best epoch %d",
+            kind, epoch + 1, loss_sum / seen, value, best_epoch + 1)
         if scheduler is not None:
             if lr_scheduler == 'plateau':
                 scheduler.step(value)

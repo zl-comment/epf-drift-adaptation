@@ -73,3 +73,29 @@ def test_information_boundary_and_adapter_sensitivity():
 def test_unknown_kind_fails_explicitly():
     with pytest.raises(ValueError, match="Unknown GateTS"):
         build_gatets("gatets_typo", _batch())
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA SDPA regression")
+def test_cuda_attention_is_scoped_to_gatets_backbone():
+    device = torch.device("cuda:0")
+    batch = {key: value.to(device) for key, value in _batch().items()}
+    batch["history_values"][0, -1, 0] = 35.0
+    model = build_gatets("gatets_adapter", batch).to(device).train()
+
+    def flags():
+        b = torch.backends.cuda
+        return b.math_sdp_enabled(), b.flash_sdp_enabled(), b.mem_efficient_sdp_enabled()
+
+    before = flags()
+    observed = []
+    handle = model.backbone.layers[0].self_attn.register_forward_pre_hook(
+        lambda *unused: observed.append(flags()))
+    try:
+        prediction = model(batch)
+        prediction.abs().mean().backward()
+    finally:
+        handle.remove()
+    assert observed == [(True, False, False)]
+    assert flags() == before
+    assert torch.isfinite(prediction).all()
+    assert all(p.grad is None or torch.isfinite(p.grad).all() for p in model.parameters())

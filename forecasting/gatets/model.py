@@ -17,6 +17,8 @@ https://arxiv.org/abs/2508.17515
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 import torch
 from torch import nn
 
@@ -38,6 +40,20 @@ OFFICIAL_DEFAULTS = dict(
     dropout=0.1,
     gating="kronecker",
 )
+
+
+def _attention_context(device):
+    # On torch 2.1.2 CUDA, the default SDPA backward produced invalid gradients
+    # in the initial self-attention on a finite 2021 NSW1 batch. Limit the
+    # fallback to this backbone. Leave the pinned upstream implementation intact.
+    if device.type != "cuda":
+        return nullcontext()
+    try:
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+    except ImportError:  # PyTorch 2.0–2.2
+        return torch.backends.cuda.sdp_kernel(
+            enable_flash=False, enable_math=True, enable_mem_efficient=False)
+    return sdpa_kernel(SDPBackend.MATH)
 
 
 class GateTSQuantileForecaster(nn.Module):
@@ -72,6 +88,7 @@ class GateTSQuantileForecaster(nn.Module):
             "adaptation": "AEMO standardized raw-price quantile output",
             "inputs": "price history and known-input adapter" if adapter else "price history only",
             "official_defaults": dict(OFFICIAL_DEFAULTS),
+            "cuda_sdpa": "math",
             "expert_compute": "all experts evaluated; top-k output mask",
         }
         if settings != OFFICIAL_DEFAULTS:
@@ -81,9 +98,10 @@ class GateTSQuantileForecaster(nn.Module):
         history = batch["history_values"]
         if history.ndim != 3 or history.shape[1] != self.input_hours:
             raise ValueError("GateTS history must have shape [batch, input_hours, variables]")
-        forecast = self.backbone(history[..., :1]).reshape(
-            history.shape[0], self.output_hours, len(QUANTILES)
-        )
+        with _attention_context(history.device):
+            forecast = self.backbone(history[..., :1]).reshape(
+                history.shape[0], self.output_hours, len(QUANTILES)
+            )
         if self.adapter is not None:
             forecast = forecast + self.adapter(batch)
         return forecast

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -42,6 +43,8 @@ def fit_cell(args, parts, region, model, params, source_id):
     design = dict(fold=FOLD, seed=SEED, model=model, region=region, params=params,
                   source_fingerprint=source_id, training=TRAIN, trial=0, hpo=False,
                   splits=inputs(parts), calibration="none")
+    if model == "gatets_adapter":
+        design["attention"] = "math_sdpa" if torch.device(args.device).type == "cuda" else "native_cpu"
     if path.is_file():
         saved = json.loads(path.read_text())
         dev.require(saved["design"] == design and dev.digest(pred) == saved["predictions_sha256"],
@@ -105,6 +108,8 @@ def main():
         status="running", fold=FOLD, seed=SEED, regions=dev.REGIONS, trial=0, hpo=False,
         interpretation="Untuned retrospective controls, not the region-specific HPO finalists.",
         base_commit=dev.BASE, protocol_branch=dev.BRANCH, source_sha256=sources,
+        run_base="1335401eaf4aed4b2f07197cb8f01683f6b97a93",
+        run_branch="research/ae-v2-gatets-20261216",
         checkout=dev.git("rev-parse", "HEAD"), branch=dev.git("branch", "--show-current"),
         training=TRAIN, params=params, by_region={}, macro={})
     summary = args.out / f"summary{tag}.json"
@@ -128,4 +133,5 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     main()
