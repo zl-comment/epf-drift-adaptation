@@ -1,0 +1,13 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{\bi{Roles of historical and test periods. Historical evaluations use data preceding each evaluation period for fitting.}{历史评价与测试期的用途。各次历史评价均使用评价期之前的数据拟合模型。}}\label{tab:periods}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l p{.50\linewidth}@{}}\toprule
+\bi{Period}{时期} & \bi{Stage}{阶段} & \bi{Use of observations}{数据用途}\\
+\midrule
+2015--2021 & \bi{Final training}{正式训练} & \bi{Fit the fixed models for the main test.}{拟合主测试中的固定模型。}\\
+2020 & \bi{Historical evaluation}{历史评价} & \bi{Screen adaptation settings and blend weights.}{筛选自适应参数及融合权重。}\\
+2021 & \bi{Historical evaluation}{历史评价} & \bi{Evaluate selected settings with an earlier fit.}{基于更早的训练窗口评价入选方案。}\\
+\bi{Jan--Jun 2022}{2022 年上半年} & \bi{Model development}{模型开发} & \bi{Rank baseline candidates, determine stopping times and screen adaptations with 2020.}{基线配置初筛、确定训练停止时点，并与 2020 年共同用于自适应参数筛选。}\\
+\bi{Jul--Dec 2022}{2022 年下半年} & \bi{Selection and calibration}{模型选择与校准} & \bi{Select baseline configurations, evaluate adaptations and initialise test calibration.}{确定基线配置，评价自适应方案，为正式测试提供初始校准误差。}\\
+2023--2024 & \bi{Main test}{正式测试} & \bi{Evaluate forecasts under fixed update rules.}{按预先确定的更新规则评价预测结果。}\\
+\bottomrule\end{tabular*}
+\end{table}

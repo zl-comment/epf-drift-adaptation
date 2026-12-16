@@ -1,0 +1,26 @@
+\section{Market data and evaluation}\label{sec:data}
+\subsection{Forecast horizon and available information}
+We use regional reference prices and demand for New South Wales (NSW1), Queensland (QLD1) and Tasmania (TAS1) from 2015 to 2024. The Australian Energy Market Operator (AEMO) publishes regional and predispatch prices. Settlement intervals changed from 30 to five minutes in October 2021~\cite{settlement}. We average prices by hour throughout the study. During the June 2022 market suspension, dispatch continued under special pricing arrangements~\cite{suspension}. This event preceded the July--December comparison in Fig.~\ref{fig:rank}.
+
+Let $t$ denote the start of an hour in Australian Eastern Standard Time. Each forecast covers the 24 hours starting at $t,t+1,\ldots,t+23$. The price $y_{t,h}$ refers to the hour starting at $t+h-1$. For each lead $h=1,\ldots,24$, we predict five quantiles at levels $\mathcal T=\{0.05,0.10,0.50,0.90,0.95\}$. The first price becomes observable at the end of the current hour. All 24 prices are available at $t+24$.
+
+Inputs include 72 hours of prices and demand, calendar variables, reserve forecasts and interconnector conditions. We use the log of the mean gas price over seven complete gas days. AEMO updates its half-hourly predispatch forecasts every 30 minutes~\cite{predispatch}. For each region, we use the latest run with all records available at issue time. We average two half-hour prices per hour. Beyond the run's horizon we carry the last hourly price forward and flag the affected hours. For runs over six hours old we use training medians and flag missing values. This occurred during an archive gap in October 2022. The same series supplies the reference in Section~\ref{sec:method}.
+
+\subsection{Training, model selection and testing}
+Each origin must have all 24 delivery hours within one data split (\tabref{periods}). This excludes the last 23 hourly origins of each split. Each region supplied 61,273 training origins and 4,321 selection origins in January--June 2022. For each of nine baselines, we screened 12 configurations per region. The first 2,592 selection origins informed early stopping where applicable. We skipped 23 origins to prevent target overlap and ranked candidates on the remaining 1,706. For the three finalists we used the full first half of 2022 for early stopping. We selected the configuration with the lowest mean quantile score across three seeds in July--December 2022.
+
+\input{tables/periods}
+
+We selected the adaptation settings and blend weights using 2020 and January--June 2022 (\appref{fit}). These retrospective comparisons reused some model configurations selected with later development data. The weights were fixed before evaluating the blends in July--December 2022. Forecasts over the same 4,393 origins per region also supplied initial errors for test calibration. These development results cannot establish independent performance. A rolling linear autoregression with exogenous predictors (LEAR) provided a separate benchmark with two prespecified windows~\cite{lago2021forecasting}.
+
+In 2023--2024 each region contributed 17,521 hourly origins and 420,504 origin--lead pairs. Several forecasts refer to the same delivery hour. Baseline test scores were known when we designed the adaptations. We fixed the settings and update rules before scoring the adapted forecasts. The comparison is retrospective. Every model receives current inputs. Fixed models retain their parameters, calibrated models update error histories and rolling models also refit parameters.
+
+\subsection{Forecast metrics and statistical inference}\label{sec:metrics}
+Let $\widehat q^\tau_{t,h}$ denote the final forecast at quantile level $\tau$. For error $e=y_{t,h}-\widehat q^\tau_{t,h}$, the quantile loss is $\rho_\tau(e)=\max\{\tau e,(\tau-1)e\}$. The quantile score (QS) is twice the mean loss across origins, leads and quantile levels,
+\begin{equation}
+ \mathrm{QS}=2\,\mathrm{mean}_{t,h,\tau}\,\rho_\tau(y_{t,h}-\widehat q^\tau_{t,h}).
+ \label{eq:qs}
+\end{equation}
+Lower scores indicate better performance. We also report the mean absolute error (MAE) of the median forecast. The 10th and 90th percentiles define the central 80\% interval. The 5th and 95th percentiles define the 90\% interval. Coverage is the fraction of realised prices inside each interval. We report mean width alongside coverage because wider intervals can increase coverage.
+
+We first calculate metrics by region and seed, then average them equally. We average paired loss differences over seeds at each origin and resample seven-day blocks synchronously across regions. Pointwise 95\% intervals use 2,000 draws and condition on the fitted forecasts. They exclude uncertainty from model selection and market changes. See \tabref{full}, \tabref{regional} and \appref{uncertainty} for scores and inference. OpenAI Codex (GPT-6) helped revise the Python code for the post hoc comparisons and the Matplotlib plots of archived results.

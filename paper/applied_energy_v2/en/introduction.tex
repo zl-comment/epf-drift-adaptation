@@ -1,0 +1,22 @@
+\section{Introduction}\label{sec:introduction}
+A battery operator may forgo a profitable cycle if a forecast understates the price spread between morning and evening. An unexpected evening spike can also make early discharge costly. A forecast can therefore influence a schedule through both the expected price path and the uncertainty around it. An operator who values annualised revenue may choose a different forecast from one who prioritises limiting daily losses.
+
+Changes in market conditions can alter the relative performance of electricity price forecasts~\cite{weron2014electricity,lago2021forecasting,gama2014survey}. Figure~\ref{fig:rank} compares nine fixed models in Australia's National Electricity Market (NEM). TimeXer ranked first in July--December 2022 and eighth in 2023--2024. LightGBM moved from fifth to first. Both models achieved lower quantile scores in the later period, but the reduction was larger for LightGBM.
+
+\begin{figure}[htbp]
+\centering\figfile{Figure_1}
+\caption{Quantile scores and ranks of the nine fixed baselines. Lower scores (AUD/MWh) indicate better performance. Lines connect the same model across periods. Colours identify the two tree models and the two leading networks of late 2022. Model names follow \tabref{full}.\artnote}
+\label{fig:rank}
+\end{figure}
+
+The market operator publishes predispatch prices that reflect anticipated supply and demand at each delivery time. These prices may signal an evening peak before it appears in recent observations. They can also change as the operator revises demand and generation forecasts. A model can update this reference hourly, whereas estimating the price response to changing market conditions may require several seasons of data.
+
+This difference in time scales also affects calibration. Consecutive 24-hour forecasts share 23 delivery hours. A complete error record arrives a day after issue, and one spike can affect many forecasts. For hourly decisions, an improvement in average accuracy alone gives limited information about interval reliability during high prices. It also leaves the financial consequences of using those intervals uncertain.
+
+A battery operator needs to know whether neural forecasts add useful information once a tree already adapts to recent prices. We examine whether a blend covers more high prices, how its interval width changes and whether its overall score improves. The study makes three contributions.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{Predispatch anchoring.} Recent price dispersion bounds the influence of the published price at each lead. Three networks learn scaled deviations from this reference without additional trainable parameters.
+\item \textbf{Calibration with delayed observations.} We combine time-weighted tree estimation with a median correction specific to each lead. Each tail uses pooled evidence across leads. Each model and blend maintains its own error history.
+\item \textbf{Forecast quality and dispatch outcomes.} Paired comparisons distinguish overall accuracy from interval coverage at high prices. A battery simulation separates the effect of changing the forecast from the effect of changing the scheduling rule.
+\end{enumerate}

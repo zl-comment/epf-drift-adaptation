@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1mm,y=1mm,
+ box/.style={draw=navy!70,fill=navy!3,line width=.5pt,rounded corners=1.2mm,align=center,
+  inner sep=1mm,minimum height=12mm,text=navy,font=\small},
+ link/.style={-{Stealth[length=2mm]},line width=.75pt,draw=navy!80,rounded corners=.8mm}]
+\node[box,minimum width=42mm] (n) at (21,8)
+  {\textbf{\bi{Neural network}{神经网络}}\\\bi{Hourly predispatch anchor}{逐小时更新预调度锚点}};
+\node[box,minimum width=42mm] (t) at (21,-8)
+  {\textbf{\bi{Rolling tree}{滚动树}}\\\bi{Refit every six weeks}{每六周重新拟合}};
+\node[box,minimum width=33mm] (b) at (69,0)
+  {\textbf{\bi{Equal weights}{等权融合}}\\\bi{Match lead and level}{相同提前期与分位水平}};
+\node[box,minimum width=37mm,draw=teal!80,fill=teal!5] (c) at (111,0)
+  {\textbf{\bi{Calibration}{区间校准}}\\\bi{Correct centre and tails}{修正中位数和两端}};
+\node[align=center,text=navy,font=\small,inner sep=.5mm] (p) at (148,0)
+  {\textbf{\bi{Next 24 h}{未来 24 小时}}\\\bi{Five quantiles}{五个分位数}};
+\draw[link] (n.east) -- ++(5,0) |- (b.west);
+\draw[draw=navy!80,line width=.75pt,rounded corners=.8mm] (t.east) -- ++(5,0) -- (47,0);
+\draw[link] (b.east) -- (c.west);
+\draw[link] (c.east) -- (p.west);
+\draw[link,dashed,draw=teal] (148,-5.5) -- (148,-12) -- (111,-12) -- (c.south);
+\node[text=teal,anchor=east,font=\small,inner sep=.5mm] at (109,-12)
+  {\bi{All 24 prices observed after one day}{一天后得到全部 24 个实际电价}};
+\end{tikzpicture}

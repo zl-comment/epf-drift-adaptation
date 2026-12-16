@@ -1,0 +1,53 @@
+\section{Price forecasting and interval calibration}\label{sec:method}
+The neural network updates its reference price every hour. The quantile tree periodically re-estimates the relationship between market variables and realised prices. Figure~\ref{fig:flow} shows how we combine their forecasts. Errors from the two models can offset each other. We therefore calibrate each blend using its own errors.
+
+\begin{figure}[!htbp]\centering
+\figfile{Figure_2}
+\caption{Quantile blending. Each forecast has its own calibration history. OpenAI Codex (GPT-6) assisted with the revised diagram code.}\label{fig:flow}
+\end{figure}
+
+\subsection{Local scaling and predispatch anchoring}
+We apply the same transformation to DLinear, PatchTST and DualTimesField~\cite{zeng2023transformers,nie2023time,zhang2026dualtimesfield}. The 72-hour history matches the input window of the unanchored networks. It spans three daily cycles and supplies a local measure of price dispersion.
+
+Let $P_i$ denote the realised price for the hour starting at $i$. We estimate the median and interquartile range (IQR) over the last 72 completed hours. Both measures are less sensitive to isolated spikes than the mean and standard deviation~\cite{huber1981robust}. Define $\clip(x,l,u)=\min\{u,\max(l,x)\}$. The local price level and scale are
+\input{equations/scale}%
+For a normal distribution, the IQR is approximately 1.349 standard deviations. This conversion sets the scale without assuming normally distributed prices. Training data determine $L$ and $U$ (\appref{fit}). Given the available predispatch price $p_{t,h}$, we define the reference as
+\input{equations/anchor}%
+We fixed the bound at eight local scale units before selection. It limits the effect of unusually large predispatch deviations while retaining the timing of a peak. For example, take $m_t=60$, $s_t=20$ and $p_{t,h}=300$ AUD/MWh. The deviation of 240 exceeds $8s_t=160$. With $\gamma=0.70$, the reference is $60+0.70\times160=172$ AUD/MWh. The forecast can still exceed 300. The scaled target $z_{t,h}$ and the price forecast from its estimated quantile $\widehat z^\tau_{t,h}$ are
+\input{equations/restore}%
+We centre and scale historical and predispatch prices using $m_t$ and $s_t$. A smooth transformation compresses large inputs (\appref{fit}). Historical evaluation selected $\gamma=0.35$ for DLinear and $\gamma=0.70$ for PatchTST and DualTimesField. We call this joint transformation of inputs and targets \emph{anchoring}. The original and anchored versions of each network use the same predictors and number of trainable parameters.
+
+\subsection{Time-weighted rolling quantile trees}
+We compared refit intervals of 42 and 84 days for quantile LightGBM~\cite{ke2017lightgbm}. Historical screening selected 42 days. Refits started on 1 July 2022 and continued across the test boundary. Let $b$ denote the refit hour. We use a 730-day window to cover two annual cycles. Let $\mathcal O$ contain the valid issue times defined in Section~\ref{sec:data}. Each training origin $j$ must have its last delivery hour start by $b-24$. The eligible origins and their ages in days are
+\input{equations/train}%
+This restriction leaves a gap between the last observed training price and the refit. For a refit at noon on Tuesday, the latest eligible training origin is 13:00 on Sunday. By noon on Tuesday, the calibrator can already use all errors from Monday's noon forecast.
+
+The selected weighting rule combines decay times of 56 and 540 days. Their initial weights are 0.35 and 0.65, respectively. Bars denote means over $\mathcal I_b$. The weights are
+\input{equations/weights}%
+Even at 730 days, $u_j>0.16$ and $\bar u\le1$. The lower bound of 0.05 therefore leaves all weights unchanged. Normalisation gives a mean weight of one at every refit.
+
+We fit a separate model $\hat f_{b,h,\tau}$ for each of the 24 leads and five quantile levels. Let $\mathbf x_j$ denote the market predictors. The mean $\mu$ and standard deviation $\sigma$ of 2015--2021 training prices stay fixed across refits. The weighted loss and forecast in price units are
+\input{equations/tree}%
+Section~\ref{sec:metrics} defines $\rho_\tau$. We sort the five price estimates at each lead. The fitted parameters remain fixed until the next refit.
+
+\subsection{Blending at matching quantile levels}
+We combine forecasts at the same lead and quantile level. Let $\omega$ denote the tree weight. The blend before calibration is
+\input{equations/blend}%
+All three blends selected $\omega=0.50$, the smallest tree weight considered (\appref{fit}). It gives each forecast equal weight. A convex average preserves quantile order, but it generally differs from the quantiles of a mixture distribution. The endpoints $\omega=0$ and $\omega=1$ recover the neural and tree forecasts, respectively.
+
+\subsection{Asymmetric calibration with delayed feedback}
+A shift in the median affects both interval limits. Frequent upper misses can occur even when the median remains accurate. We separate location and scale corrections using location--scale adaptive conformal inference (LS-ACI). We use this rule for all calibrated comparisons in the main test except LEAR.
+
+At time $t$, only forecasts issued by $t-24$ have all 24 outcomes. We use the available forecast history within $\mathcal O$. Historical selection favoured a 28-day window over 14 days for the median correction. The corrected centre is
+\input{equations/median}%
+We set the shift to zero for an empty history. We limit its magnitude to 40 AUD/MWh to bound the effect of past bias.
+
+Let $\widehat q^\tau_{j,h}$ denote the quantile issued at $j$. For $\tau\ne0.50$, set $b_\tau=-1$ for the lower tail and $b_\tau=1$ for the upper tail. Once $j+24\le t$, we compute the miss rate across the 24 leads. The observed rate and its target are
+\input{equations/feedback}%
+We initialise four log multipliers at zero and update them in order of forecast issue. The selected learning rate is 0.03. A fixed retention factor of 0.999 gradually reduces the influence of earlier errors. Each complete forecast gives one update per multiplier,
+\input{equations/adapt}%
+The fixed limits 0.65 and 2.2 bound the contraction and expansion of each side. A minimum initial distance of 2 AUD/MWh prevents a zero width from persisting under multiplication. We scale each distance around the corrected centre,
+\input{equations/interval}%
+We retain $c_{t,h}$ as the median and the 0.10 and 0.90 quantiles as the inner limits. We lower the 0.05 quantile if it exceeds the 0.10 quantile. We raise the 0.95 quantile if it falls below the 0.90 quantile. In each case, the outer limit moves to the corresponding inner limit. The resulting 90\% interval contains the 80\% interval.
+
+A single miss changes the log multiplier by at most $0.03/24$ per update relative to a hit. One spike may affect several successive updates. The bounds in Eq.~\eqref{eq:adapt} limit each adjustment but do not guarantee nominal coverage at every lead.

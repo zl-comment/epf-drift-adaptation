@@ -1,0 +1,103 @@
+\appsection{fit}{Forecast construction and model selection}
+\textbf{Predictors and models.} Trees use 1,465 predictors. Linear is DLinear without trend decomposition. Both models and PatchTST apply a nonlinear correction to each quantile. They combine lead-specific inputs with the last, mean and attention-weighted representations of past demand and calendar variables. Both PatchTST variants retain internal normalisation.
+
+The other six baselines are LightGBM, XGBoost~\cite{ke2017lightgbm,chen2016xgboost}, a multilayer perceptron (MLP), TimeXer, GateTS and a Johnson $S_U$ network (DDNN-JSU)~\cite{wang2024timexer,yemets2025gatets,marcjasz2023distributional}. We adapt TimeXer and GateTS to use exogenous inputs and output quantiles. We separately adapt the trend and event representations of DualTimesField to the same task. Original networks denote the unanchored forecasting versions.
+
+\textbf{Training transformations.} Let $Q_p$ denote the training percentile of the unbounded scale $\mathrm{IQR}(H_t)/1.349$. In Eq.~\eqref{eq:scale}, we use $L=\max(10,Q_{10})$ and $U=\max(L+1,Q_{99})$. The following transformation compresses large inputs $x$ and preserves small changes.
+\input{equations/compress}%
+DLinear uses $a=4$ for scaled prices and $a=3.5$ for standardised demand, gas prices, net load and selected continuous forecasts. The other networks use 6 and 4.5. Calendar and reserve shortfall features bypass compression. DLinear and PatchTST minimise quantile loss on scaled deviations. DualTimesField keeps its original training objective, including quantile loss. All three use validation quantile loss in price units for early stopping.
+
+\textbf{Model selection.} We screened eight tree configurations and six anchoring configurations per network. DualTimesField used tuned settings in New South Wales and defaults in Queensland and Tasmania. The tuning budgets therefore differed across model families.
+
+We ranked candidates by the mean of their QS ratios to the original model in 2020 and January--June 2022. We allowed at most a 0.5\% rise in 2020 QS. The absolute coverage error could rise by at most 1.5 percentage points for each period, region and interval level. If no candidate qualified, we minimised the largest violation and used the score ratio to break ties.
+
+\input{tables/selection}
+
+Only DualTimesField met both criteria (\tabref{selection}). The tree's largest increase in absolute coverage error was 18.34 percentage points.
+
+We screened 12 configurations each for LS-ACI and rolling quantile calibration (LS-CQR) on a separate set of out-of-sample baseline forecasts. Error histories began in 2019. With a coverage tolerance of one percentage point, the minimum mean QS ratios were 0.9499 and 0.9545, respectively. All LS-ACI forecasts in the main test shared these settings.
+
+We divided each uncalibrated blend's QS by the unanchored network's QS in each period. Of the tree weights 0.50, 0.65, 0.75, 0.85 and 1.00, the smallest minimised the mean ratio for all three blends. We did not test smaller weights.
+
+\input{tables/dev}
+
+\textbf{Comparability across periods.} In \tabref{dev}, the late 2022 scores for DLinear and PatchTST come from baseline selection (\figref{rank}). The historical blend comparison used 2,592 early 2022 origins for early stopping and 1,706 for initial calibration. Under this stopping rule the unanchored networks scored 38.23 and 34.72 AUD/MWh, respectively. The main test used 4,321 origins for early stopping and 4,393 for initial calibration.
+
+In July--December 2022, paired QS differences from the calibrated rolling tree (AUD/MWh) were $-1.483$ $[-2.447,-0.665]$ for the DLinear blend, $-1.492$ $[-2.519,-0.541]$ for PatchTST and $-1.878$ $[-3.367,-0.709]$ for DualTimesField. Brackets give pointwise 95\% intervals.
+\appsection{scores}{Test scores and extreme forecasts}
+\tabref{full} defines the identifiers used in the regional, paired, coverage and battery comparisons.
+\textbf{Training.} Seeds were 2026, 2027 and 2028. Identical deterministic forecasts across seeds provide no independent evidence. For the rolling tree, we selected boosting rounds by lead using 42 validation days before the first refit and retained them thereafter.
+
+\textbf{Rolling LEAR.} Each week we fit Lasso models on 84 and 365 days of completed observations. Each window uses an inverse hyperbolic sine transform centred at the median and scaled by the median absolute deviation divided by 0.6745. We average point forecasts in price units. On the shorter window's transformed scale we compute the 80th and 90th percentiles of 56 days of absolute out-of-sample residuals by lead. We clip transformed quantiles to $[-12,12]$ before inversion. The maximum median was 1,536,851 AUD/MWh. Root mean squared errors were 2,309.8 for LEAR and 275.0 for the calibrated tree (AUD/MWh).
+
+\textbf{Threshold sensitivity.} We used the 2023--24 financial year cap of 16,600 AUD/MWh as a fixed reference. The cap rose to 17,500 in July 2024~\cite{cap}. The two summaries agree on all three regional LEAR scores. They disagree on how many origin--lead pairs had a quantile above the reference. The first reports 26 (11 in New South Wales and 15 in Tasmania). The second reports 18 across all regions. The original LEAR forecasts are unavailable, so we leave this count unresolved. The second summary reports none for the calibrated tree or blends.
+
+\input{tables/full}
+
+\begin{samepage}
+The final column of \tabref{full} combines the standard scores for the 80\% and 90\% intervals. Their respective weights are $2/3$ and $1/3$. Equal weighting of the five quantile levels gives
+\begin{equation}
+ S_{\mathrm{int}}=(\mathrm{QS}-0.2\,\mathrm{MAE})/0.06
+ \label{eq:intervalscore}
+\end{equation}
+We calculate this score from unrounded QS and MAE. It provides no independent evidence.
+\end{samepage}
+
+\textbf{Computation.} Each refit estimates 120 models per region (24 leads and five quantiles). The main evaluation took 331.8 minutes across regions and seeds, including training, refitting, forecasting, calibration and paired comparisons. Neural models used GPUs and LightGBM used 16 CPU threads. Hardware specifications and separate refit and forecast times were unavailable. The total cannot establish forecast latency.
+
+\input{tables/regional}
+
+\appsection{uncertainty}{Uncertainty in loss differences and coverage}
+\tabref{bootstrap} compares forecasts at identical issue times. We divided the forecast origins into 105 consecutive seven-day blocks and retained the shorter final block. Each draw sampled 105 blocks with replacement. We used the same dates for both forecasts in all three regions. We divided each region's total loss difference by its number of sampled origins. The mean of the three regional differences gives one bootstrap estimate. We used 2,000 draws with seed 2026. The intervals condition on the fitted forecasts.
+
+\input{tables/bootstrap}
+
+In \tabref{bootstrap}, $f_{\geq 0}$ is the fraction of draws with $\Delta\mathrm{QS}\geq0$. A zero means none of 2,000 draws. Because the draws were uncentred, these fractions do not give null-based $p$-values. We report pointwise intervals and make no joint significance claim for the 20 contrasts. The archive lacks the individual predictions for some baselines needed to reconstruct the full joint distribution.
+
+\Needspace{8\baselineskip}
+\tabref{paired} extends the analysis retrospectively. The original comparison of models 28 and 25 provides a check on overall QS and MAE. Each draw divides regional high-price totals by the corresponding number of sampled high-price cases. We average the resulting regional means equally. The 95\% intervals use the 2.5th and 97.5th percentiles of 2,000 draws.
+
+We then used 20,000 draws per block length to estimate the more extreme percentiles. For each of the seven- and 14-day analyses, we allocated $0.05/12$ across both tails of each contrast (three blends and four outcomes). For DLinear, the adjusted MAE interval included zero only with 14-day blocks. For DualTimesField, the unadjusted 14-day high-price QS interval excluded zero ($[0.14,34.25]$ AUD/MWh), but the adjusted interval included it. Neither block length necessarily captures all dependence over a refit cycle. The adjustment excludes model selection.
+
+For \tabref{coverage}, we sampled every 24th forecast origin from the first test hour. Three regions, 24 leads and three seeds yield 216 series per model and interval. Each series contains 731 daily observations. A price strictly outside the interval counts as a miss. The Kupiec test (UC) assesses the overall miss rate. The Christoffersen independence test (IND) compares miss rates following a hit and a miss. The joint statistic (CC) sums the two likelihood ratio statistics. The asymptotic chi-squared distributions have one, one and two degrees of freedom, respectively. The series share observed prices across models and seeds. We report descriptive percentages without adjustment for multiple testing across series.
+
+
+
+\input{tables/coverage}
+
+\appsection{alternatives}{Alternative calibration rules}
+\tabref{cold} starts in January 2023 without earlier errors. All three rules use the same 28-day median correction and multiplier bounds. Both adaptive rules use a learning rate of 0.03 and retention of 0.999. Sym-ACI uses one multiplier per interval. LS-ACI uses one per tail.
+
+Rolling quantile calibration (LS-CQR) uses a 56-day history of completed forecasts. Updates begin after 48 complete forecasts. Every six hours, we estimate an empirical quantile across origins and leads. The signs and distances in Eqs.~\eqref{eq:feedback} and~\eqref{eq:interval} give the multiplier
+\begin{equation}
+ v_\tau=Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
+ \qquad \kappa_\tau=\clip(1+0.65(v_\tau-1),0.65,2.2).
+ \label{eq:alt}
+\end{equation}
+Here $Q$ denotes a quantile at a probability between zero and one.
+
+\input{tables/cold}
+
+LS-ACI gave anchored DLinear its lowest QS. Sym-ACI gave the lowest QS for anchored DualTimesField and its blend. \figref{mult} shows the multipliers in the main evaluation with an initial error history.
+
+\begin{center}
+\begin{minipage}{.78\linewidth}
+\figfile{Figure_D1}
+\captionof{figure}{Main test with initial errors. The blend uses DualTimesField. Thin lines average 80\% half-width multipliers from Eq.~\eqref{eq:interval} over daily origins, leads, regions and seeds. The final day has one origin. Thick lines show trailing seven-day means.\artnote}\label{fig:mult}
+\end{minipage}
+\end{center}
+\appsection{storage}{Illustrative battery dispatch}
+We consider a 10 MW, 20 MWh battery. Stored energy ranges from 2 to 18 MWh and must start and end each day at 10 MWh. Charging and discharging each have efficiency 0.92. A discharged MWh incurs a degradation cost of AUD 5. At each daily decision, a dynamic programme on a 0.5 MWh energy grid chooses a 24-hour schedule. The battery is assumed to take market prices as given.
+
+With median forecast $m_h$ and central 80\% interval $[L_h,U_h]$, we use the following planning prices
+\begin{equation}
+ p_h^{\rm buy}=m_h+\lambda(U_h-m_h),\qquad
+ p_h^{\rm sell}=m_h-\lambda(m_h-L_h).
+\label{eq:battery}\end{equation}
+We compare $\lambda=0$ with $\lambda=0.25$. The latter discounts potential gains when the forecast is uncertain. Simulated net revenue uses hourly observed prices for both buying and selling, less the discharge cost. Perfect foresight uses the realised prices in the optimisation under the same constraints. \tabref{battery} reports earnings, downside outcomes and the fraction of loss days.
+
+\input{tables/battery}
+
+The simulation covers 730 non-overlapping days. Results are averages across three regions and three seeds. The source summary omits the date of the missing day and daily earnings. This simulation and the separate calibration comparison in \appref{alternatives} are exploratory.
+
+Under the interval-based rule, the DualTimesField blend yielded the highest annualised net revenue. The calibrated tree had the lowest proportion of loss days. The original DualTimesField model had the smallest average loss on the worst 5\% of days. The preferred strategy depends on the operator's objective.

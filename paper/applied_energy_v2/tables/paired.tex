@@ -1,0 +1,24 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{\bi{Paired differences in 2023--2024. Each calibrated blend is compared with the calibrated rolling tree (blend minus tree). High prices are at least 300 AUD/MWh.}{2023--2024 年校准后各融合模型与校准后滚动树的成对差值（融合模型减滚动树）。高价指实际电价不低于 300 AUD/MWh。}}\label{tab:paired}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{\bi{All prices}{全部电价}} & \multicolumn{2}{c}{\bi{High prices}{高价时段}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\bi{Neural component}{神经网络} & $\Delta$QS & $\Delta$MAE & $\Delta C_{80}$ & $\Delta$QS\\
+\midrule
+DLinear & $+0.098$ & $+0.268$ & $+8.37$ & $+8.22$ \\
+\quad 95\% & $[-0.225,0.477]$ & $[0.096,0.446]$ & $[4.03,11.71]$ & $[-8.81,30.89]$ \\
+\quad 7\bi{ d, adj.}{ 天，校正} & $[-0.362,0.642]$ & $[0.016,0.530]$ & $[1.97,13.20]$ & $[-14.54,42.64]$ \\
+\quad 14\bi{ d, adj.}{ 天，校正} & $[-0.221,0.438]$ & $[-0.014,0.569]$ & $[1.55,14.32]$ & $[-11.12,36.93]$ \\
+\addlinespace[3pt]
+DualTimesField & $+0.179$ & $+0.653$ & $+6.16$ & $+15.29$ \\
+\quad 95\% & $[-0.141,0.583]$ & $[0.424,0.912]$ & $[2.09,9.36]$ & $[-1.20,38.20]$ \\
+\quad 7\bi{ d, adj.}{ 天，校正} & $[-0.267,0.740]$ & $[0.322,1.030]$ & $[0.51,10.80]$ & $[-6.82,49.65]$ \\
+\quad 14\bi{ d, adj.}{ 天，校正} & $[-0.211,0.598]$ & $[0.270,1.089]$ & $[0.30,11.83]$ & $[-5.18,44.09]$ \\
+\addlinespace[3pt]
+PatchTST & $+0.205$ & $+0.732$ & $+7.81$ & $+7.51$ \\
+\quad 95\% & $[-0.098,0.543]$ & $[0.505,0.961]$ & $[3.54,10.53]$ & $[-8.56,27.99]$ \\
+\quad 7\bi{ d, adj.}{ 天，校正} & $[-0.241,0.711]$ & $[0.410,1.079]$ & $[1.68,11.67]$ & $[-14.41,39.35]$ \\
+\quad 14\bi{ d, adj.}{ 天，校正} & $[-0.125,0.544]$ & $[0.361,1.158]$ & $[1.23,12.42]$ & $[-11.03,33.68]$ \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize \bi{Coverage differences are in percentage points. Other differences are in AUD/MWh. The 95\% intervals use seven-day blocks. The adjusted intervals use seven- or 14-day blocks and a Bonferroni correction across all 12 contrasts (\appref{uncertainty}).}{覆盖率差值以百分点计，其他差值的单位为 AUD/MWh。逐项 95\% 区间采用七天分块。校正区间分别采用七天或十四天分块，对表内全部 12 项比较作 Bonferroni 校正（\appref{uncertainty}）。}
+\end{table}

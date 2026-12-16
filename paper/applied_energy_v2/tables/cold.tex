@@ -1,0 +1,31 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\captionof{table}{\bi{Calibration from January 2023 without prior forecast errors. The QS standard deviation across seeds uses a divisor of three here and two in the main tables.}{从 2023 年 1 月开始校准，初始时不使用以往预测误差。计算种子间 QS 标准差时，本表以 3 为分母，主表以 2 为分母。}}\label{tab:cold}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+\bi{Forecast}{预测方法} & \bi{Calibration}{校准} & QS & MAE & $C_{80}$ / $C_{90}$ & $W_{80}$ / $W_{90}$ \\
+\midrule
+\bi{Rolling tree}{滚动树} & -- & 23.02 $\pm$ 0.01 & 34.54 & 69.3\% / 83.7\% & 73.6 / 125.7 \\
+ & LS-CQR & 22.96 $\pm$ 0.01 & 34.51 & 76.7\% / 88.0\% & 90.2 / 147.8 \\
+ & Sym-ACI & 23.09 $\pm$ 0.01 & 34.51 & 79.1\% / 89.3\% & 97.0 / 154.8 \\
+ & LS-ACI & 23.01 $\pm$ 0.01 & 34.51 & 78.3\% / 88.9\% & 96.4 / 153.5 \\
+\midrule
+\bi{Anchored DLinear}{锚定 DLinear} & -- & 25.85 $\pm$ 0.23 & 37.40 & 82.1\% / 90.0\% & 130.0 / 186.7 \\
+ & LS-CQR & 25.10 $\pm$ 0.09 & 37.12 & 81.4\% / 90.4\% & 113.4 / 167.0 \\
+ & Sym-ACI & 25.19 $\pm$ 0.13 & 37.12 & 81.3\% / 90.5\% & 118.3 / 176.1 \\
+ & LS-ACI & 25.09 $\pm$ 0.10 & 37.12 & 81.5\% / 90.5\% & 114.3 / 167.6 \\
+\midrule
+\bi{Anchored PatchTST}{锚定 PatchTST} & -- & 25.99 $\pm$ 0.30 & 38.85 & 80.1\% / 90.0\% & 120.7 / 174.5 \\
+ & LS-CQR & 25.51 $\pm$ 0.12 & 38.41 & 80.5\% / 90.3\% & 116.0 / 167.6 \\
+ & Sym-ACI & 25.57 $\pm$ 0.15 & 38.41 & 80.3\% / 90.2\% & 117.1 / 169.0 \\
+ & LS-ACI & 25.52 $\pm$ 0.11 & 38.41 & 80.5\% / 90.3\% & 116.8 / 169.0 \\
+\midrule
+\bi{Anchored DualTimesField}{锚定 DualTimesField} & -- & 26.11 $\pm$ 0.08 & 38.75 & 84.8\% / 93.2\% & 124.7 / 185.5 \\
+ & LS-CQR & 25.53 $\pm$ 0.02 & 38.49 & 82.4\% / 91.6\% & 110.2 / 160.6 \\
+ & Sym-ACI & 25.44 $\pm$ 0.04 & 38.49 & 81.6\% / 91.1\% & 108.9 / 159.8 \\
+ & LS-ACI & 25.48 $\pm$ 0.03 & 38.49 & 82.0\% / 91.4\% & 110.3 / 160.6 \\
+\midrule
+\bi{Blend}{融合} (DualTimesField) & -- & 23.43 $\pm$ 0.04 & 35.24 & 83.5\% / 93.1\% & 99.2 / 155.6 \\
+ & LS-CQR & 23.21 $\pm$ 0.01 & 35.17 & 81.6\% / 91.4\% & 91.8 / 138.4 \\
+ & Sym-ACI & 23.16 $\pm$ 0.02 & 35.17 & 80.9\% / 90.8\% & 91.2 / 137.5 \\
+ & LS-ACI & 23.20 $\pm$ 0.01 & 35.17 & 81.2\% / 91.1\% & 92.6 / 138.8 \\
+\bottomrule\end{tabular*}
+\end{minipage}\par\medskip

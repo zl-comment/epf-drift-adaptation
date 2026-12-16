@@ -1,0 +1,10 @@
+\begin{frontmatter}
+\title{Adaptive probabilistic electricity price forecasting with predispatch anchoring and online interval calibration}
+\input{authors}
+\begin{abstract}
+Electricity price forecasts guide battery dispatch. A low average error can coexist with frequent misses during price spikes. We compare a rolling quantile tree with three blends of tree and neural forecasts. We use hourly data from three regions of Australia's National Electricity Market over 2015--2024. Each hour, we predict five quantiles for the next 24 hours. Neural networks predict scaled deviations from a reference based on recent prices and published predispatch prices. We refit the tree every six weeks and give more weight to recent observations. We combine matching quantiles before calibration. Once all 24 prices are available, we correct the median at each lead and adjust each tail separately. In 2023--2024, local scaling and predispatch anchoring reduced the mean absolute error of neural median forecasts by 7.1--7.5 AUD/MWh. Under the same calibration rule, the rolling tree achieved a quantile score 0.95 AUD/MWh lower than fixed LightGBM. Calibration raised coverage of the tree's 80\% interval from 69.3\% to 78.4\%. At prices of at least 300 AUD/MWh, the blends produced narrower intervals on average. Coverage rose from 49.0\% to 55.1--57.3\%. All three blends had slightly higher overall quantile scores. Each 95\% interval for the score difference included zero. In an exploratory battery simulation, we used the same scheduling rule for two blends and the tree. Both blends yielded higher annualised net revenue. The tree incurred smaller average losses on the worst 5\% of days.
+\end{abstract}
+\begin{keyword}
+Electricity prices \sep Probabilistic forecasting \sep Predispatch \sep Online calibration \sep Prediction intervals \sep Battery dispatch
+\end{keyword}
+\end{frontmatter}

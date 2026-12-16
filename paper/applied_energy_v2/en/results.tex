@@ -1,0 +1,50 @@
+\section{Results and discussion}\label{sec:results}
+\subsection{Regional differences in the gains from rolling estimation}
+Under the same calibration rule, the rolling tree achieved a QS of 23.01 AUD/MWh, compared with 23.96 for fixed LightGBM (\tabref{test}). The paired difference was $-0.950$ AUD/MWh (95\% interval $[-1.316,-0.624]$). Both models achieved 78.4\% coverage for the 80\% interval. The rolling tree's interval was 3.6 AUD/MWh narrower on average.
+
+\input{tables/test}
+\FloatBarrier
+
+Most of the reduction came from Queensland and Tasmania (\tabref{regional}). QS fell from 25.17 to 23.57 AUD/MWh in Queensland and from 16.06 to 14.88 in Tasmania. In New South Wales it fell only from 30.66 to 30.59. Before calibration, rolling estimation with time weighting reduced the overall QS by 0.991 AUD/MWh. Coverage fell from 72.4\% to 69.3\%.
+
+Rolling LEAR achieved 80.3\% coverage. Some median forecasts exceeded one million AUD/MWh. Clipping all quantiles to $[-1{,}000,16{,}600]$ AUD/MWh reduced QS from 30.05 to 25.19, still above 23.01 for the calibrated tree. The main comparison retains the original forecasts (\appref{scores}).
+
+\subsection{Median accuracy and interval width after anchoring}
+Together, local scaling and predispatch anchoring reduced median MAE by 7.1--7.5 AUD/MWh across the three networks (\tabref{anchor}). The reductions in QS differed more. They were 0.26 AUD/MWh for DLinear, 2.28 for PatchTST and 1.03 for DualTimesField.
+
+\input{tables/anchor}
+
+For DLinear, MAE fell from 44.46 to 37.40 AUD/MWh. Its 80\% interval widened from 107.2 to 130.0 AUD/MWh. Coverage moved from 78.2\% to 82.1\%. The median contributes one fifth of MAE to QS. Using unrounded values, this term fell by 1.412 AUD/MWh. The other four terms together rose by 1.156 AUD/MWh.
+
+\subsection{Calibration and the timing of interval misses}
+Calibration widened the rolling tree's 80\% interval from 73.6 to 96.5 AUD/MWh. Coverage rose from 69.3\% to 78.4\%. QS changed by $-0.008$ AUD/MWh (95\% interval $[-0.226,0.194]$). Anchored DualTimesField initially exceeded the coverage target. Calibration narrowed its interval from 124.7 to 110.1 AUD/MWh and reduced coverage from 84.8\% to 82.0\%. QS fell by 0.653 AUD/MWh. The rolling tree generally required expansion on both sides. The upper and lower multipliers peaked at different times (\figref{mult}).
+
+We also examined forecasts issued at midnight. For each model we tested 216 series of 731 daily observations. The joint null specifies the target miss rate and independence of successive misses~\cite{kupiec,christoffersen}. At the 5\% level, the share of series without rejection rose from 7.9\% to 53.7\% for the tree's 80\% interval (\tabref{coverage}). The shares for the DLinear, DualTimesField and PatchTST blends were 36.1\%, 29.2\% and 44.9\%. These percentages refer to tests on daily series. The 80.3\% coverage of the PatchTST blend in \tabref{test} refers to individual prices across all hourly forecasts. At midnight, lead and delivery hour vary together.
+
+Historical screening favoured LS-ACI (\appref{fit}). When calibration started without prior errors, rolling quantile calibration gave the tree its lowest QS of 22.96 AUD/MWh. Symmetric adjustment came closest to both coverage targets at 79.1\% and 89.3\% (\tabref{cold}). The preferred rule therefore depends on the forecast and the criterion.
+
+\subsection{Blending across years and price levels}
+All three calibrated blends had lower QS than the calibrated rolling tree in July--December 2022 (\tabref{dev}). For example, the DualTimesField blend reduced QS from 29.60 to 27.72 AUD/MWh. We had already selected the weights, but these months also informed baseline selection.
+
+In 2023, the blends scored 15.20--15.31 AUD/MWh against 15.33 for the tree. In 2024, the blends scored 31.02--31.15 against 30.69 (\tabref{regional}). The small gain in 2023 was outweighed by higher losses in 2024. Across both years, the blends scored 23.11--23.22 against 23.01 for the tree.
+
+\input{tables/prices}
+
+The test protocol defined high prices as at least 300 AUD/MWh. New South Wales recorded 307 such hours, Queensland 324 and Tasmania 87. Each of these 718 region-hours appeared in 24 forecasts, giving 17,232 origin--lead pairs per seed. Adjacent hours may belong to one episode.
+
+At high prices, the calibrated tree covered 49.0\% of cases and the blends covered 55.1--57.3\% (\tabref{prices}). The blends had narrower mean intervals (447.5--493.3 versus 598.7 AUD/MWh). Prices exceeded the upper limit in 42.5--44.6\% of cases for the blends and 51.0\% for the tree. The coverage gains came mainly from Queensland and Tasmania. In New South Wales they ranged from $-0.17$ to $+1.09$ percentage points.
+
+Each region has equal weight. Pooling high-price cases across regions gives 52.1\% coverage for the tree and 57.0--59.4\% for the blends. The nominal 80\% target applies before the price is known. These retrospective groups cannot establish whether an operator could anticipate a spike.
+
+\input{tables/paired}
+
+The intervals for all three high-price coverage gains remained above zero after adjustment for 12 comparisons (\tabref{paired}). Yet high-price QS was 780.15 AUD/MWh for the tree and 787.66--795.44 for the blends. QS accounts for the magnitude of errors at all five quantiles. The adjusted intervals for both overall and high-price QS differences included zero. The DLinear blend's overall MAE difference was sensitive to block length (\appref{uncertainty}).
+
+\begin{figure}[htbp]
+\centering\figfile{Figure_3}
+\caption{Midnight forecasts in 2024 (seed 2026, market time). Both methods use LS-ACI. Lines show medians and shading shows 80\% intervals. The blend uses DualTimesField. Dates are month--day.\artnote}
+\label{fig:episodes}
+\end{figure}
+\Needspace{4\baselineskip}
+In the five-day examples (\figref{episodes}), the blend covered 106 of 120 prices in New South Wales and 104 in Queensland. The calibrated tree covered 95 and 77, respectively. Both missed the two highest prices in New South Wales.
+\FloatBarrier

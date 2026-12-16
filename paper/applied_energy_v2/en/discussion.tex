@@ -1,0 +1,12 @@
+\Needspace{7\baselineskip}
+\subsection{Revenue and downside risk in battery dispatch}\label{sec:discussion}
+We held the DLinear blend's forecasts fixed for a 10 MW, 20 MWh battery (\tabref{battery}). We moved the purchase price a quarter of the way from the median to the upper 80\% limit. We moved the sale price towards the lower limit by the same fraction. Annualised net revenue fell by AUD 17,200, from AUD 829,900 to AUD 812,700. The share of loss days fell from 8.8\% to 6.2\%. On the worst 5\% of days, mean losses fell from AUD 588.0 to AUD 485.3.
+
+Under the same interval-based rule, the calibrated tree earned AUD 796,400 per year. The two blends evaluated, DLinear and DualTimesField, earned approximately AUD 16,300 and AUD 18,400 more. Their mean losses on the worst 5\% of days were AUD 485.3 and AUD 507.7. The corresponding mean loss for the tree was AUD 453.2. It also had the lowest share of loss days (5.7\%).
+
+The rounded summaries cover 730 of 731 days. The missing date and daily earnings were unavailable (\appref{storage}). The hourly simulation cannot quantify uncertainty in these differences or establish revenue under five-minute settlement.
+
+\section{Conclusion}\label{sec:conclusion}
+Anchoring improved all three neural median forecasts. The calibrated rolling tree achieved the lowest overall QS in 2023--2024. For its 80\% interval, the joint test rejected the null of nominal coverage and independent misses in 46.3\% of daily series.
+
+Blending covered more high prices with narrower intervals on average. Overall QS showed no clear improvement. The two simulated blends earned more under interval-based scheduling, while the tree limited losses on the worst days. Given the retrospective design, a prospective test could define risk groups from reserve forecasts available at issue time.
