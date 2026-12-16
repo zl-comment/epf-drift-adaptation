@@ -15,13 +15,19 @@ We ranked candidates by the mean of their QS ratios to the original model in 202
 
 Only DualTimesField met both criteria (\tabref{selection}). The tree's largest increase in absolute coverage error was 18.34 percentage points.
 
+\textbf{Historical comparisons.} We varied $\gamma$ from 0 to 0.35 with the same local scaling, compression thresholds (6 and 4.5) and equal sample weights. In 2020, QS rose by less than 0.06 AUD/MWh for each network. In January--June 2022, QS rose from 39.54 to 41.16 for DLinear. It fell from 39.85 to 39.49 for PatchTST and from 40.00 to 39.67 for DualTimesField. These comparisons leave the effect of compression unresolved.
+
+With 84-day refits and nearly uniform weights over 730 days, the tree scored 11.00 in 2020 and 54.99 in January--June 2022. The weights in Eq.~\eqref{eq:weights} gave 10.93 and 55.22. Shortening the refit interval to 42 days with the same weighting rule reduced QS to 10.87 and 48.91. The original screening included no uniform-weight control at 42 days.
+
 We screened 12 configurations each for LS-ACI and rolling quantile calibration (LS-CQR) on a separate set of out-of-sample baseline forecasts. Error histories began in 2019. With a coverage tolerance of one percentage point, the minimum mean QS ratios were 0.9499 and 0.9545, respectively. All LS-ACI forecasts in the main test shared these settings.
 
 We divided each uncalibrated blend's QS by the unanchored network's QS in each period. Of the tree weights 0.50, 0.65, 0.75, 0.85 and 1.00, the smallest minimised the mean ratio for all three blends. We did not test smaller weights.
 
 \input{tables/dev}
 
-\textbf{Comparability across periods.} In \tabref{dev}, the late 2022 scores for DLinear and PatchTST come from baseline selection (\figref{rank}). The historical blend comparison used 2,592 early 2022 origins for early stopping and 1,706 for initial calibration. Under this stopping rule the unanchored networks scored 38.23 and 34.72 AUD/MWh, respectively. The main test used 4,321 origins for early stopping and 4,393 for initial calibration.
+\textbf{Comparability across periods.} In 2021, anchoring raised uncalibrated QS for DLinear, barely changed it for PatchTST and lowered it for DualTimesField (\tabref{dev}). Some network settings came from 2022 data, so the 2021 comparison is retrospective.
+
+The July--December 2022 scores for the original DLinear and PatchTST come from baseline selection (\figref{rank}). The blend comparison used 2,592 early 2022 origins for early stopping and 1,706 for initial calibration. With this stopping rule the original networks scored 38.23 and 34.72 AUD/MWh, respectively. The main test used 4,321 and 4,393 origins for the two steps.
 
 In July--December 2022, paired QS differences from the calibrated rolling tree (AUD/MWh) were $-1.483$ $[-2.447,-0.665]$ for the DLinear blend, $-1.492$ $[-2.519,-0.541]$ for PatchTST and $-1.878$ $[-3.367,-0.709]$ for DualTimesField. Brackets give pointwise 95\% intervals.
 \appsection{scores}{Test scores and extreme forecasts}

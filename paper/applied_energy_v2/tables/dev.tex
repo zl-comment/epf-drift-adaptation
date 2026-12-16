@@ -1,11 +1,11 @@
 \par\smallskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{5pt}
-\captionof{table}{\bi{Quantile scores for selected forecasts. The 2021 exercise uses an earlier training window and one seed. A dash in that column denotes an unreported result.}{部分方法的分位评分。2021 年使用更早的训练窗口和一个种子，该列横线表示原研究未报告结果。}}\label{tab:dev}
+\captionof{table}{\bi{Quantile scores (AUD/MWh). The 2021 comparison used an earlier training window and one seed (2026). A dash in that column indicates an unavailable score.}{分位评分（AUD/MWh）。2021 年的比较采用较早的训练窗口和一个随机种子（2026）。该列横线表示缺少评分。}}\label{tab:dev}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
 \bi{Forecast}{预测方法} & \bi{Calibration}{校准} & 2021 & \bi{Jul--Dec 2022}{2022 年下半年} & 2023--2024 \\
 \midrule
 LightGBM & -- & 20.28 & 38.59 & 24.01 \\
-DLinear & -- & -- & 36.57 & 26.11 \\
-PatchTST & -- & -- & 34.38 & 28.27 \\
+DLinear & -- & 19.36 & 36.57 & 26.11 \\
+PatchTST & -- & 20.90 & 34.38 & 28.27 \\
 TimeXer & -- & -- & 34.16 & 29.30 \\
 \bi{Rolling LEAR}{滚动 LEAR} & CP & -- & 34.38 & 30.05 \\
 \midrule
