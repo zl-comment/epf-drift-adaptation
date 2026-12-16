@@ -2,4 +2,4 @@
 - With equal calibration, the rolling tree lowers QS by 0.95 AUD/MWh.
 - Calibration raises the rolling tree's 80% interval coverage from 69.3% to 78.4%.
 - At high prices, blends cover more cases with narrower intervals on average.
-- In simulation, two blends earn more and the tree limits losses on the worst days.
+- The PatchTST blend earns the most in interval-based battery simulations.

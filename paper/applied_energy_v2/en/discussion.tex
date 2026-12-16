@@ -1,12 +1,12 @@
 \Needspace{7\baselineskip}
 \subsection{Revenue and downside risk in battery dispatch}\label{sec:discussion}
-We held the DLinear blend's forecasts fixed for a 10 MW, 20 MWh battery (\tabref{battery}). We moved the purchase price a quarter of the way from the median to the upper 80\% limit. We moved the sale price towards the lower limit by the same fraction. Annualised net revenue fell by AUD 17,200, from AUD 829,900 to AUD 812,700. The share of loss days fell from 8.8\% to 6.2\%. On the worst 5\% of days, mean losses fell from AUD 588.0 to AUD 485.3.
+We used the DLinear blend to schedule a 10 MW, 20 MWh battery (\tabref{battery}). Relative to median-based dispatch, using the 80\% interval reduced annualised net revenue by AUD 31,300. The share of loss days fell from 7.8\% to 5.6\%. The mean loss on the worst 37 days fell from AUD 809 to AUD 648.
 
-Under the same interval-based rule, the calibrated tree earned AUD 796,400 per year. The two blends evaluated, DLinear and DualTimesField, earned approximately AUD 16,300 and AUD 18,400 more. Their mean losses on the worst 5\% of days were AUD 485.3 and AUD 507.7. The corresponding mean loss for the tree was AUD 453.2. It also had the lowest share of loss days (5.7\%).
-
-The rounded summaries cover 730 of 731 days. The missing date and daily earnings were unavailable (\appref{storage}). The hourly simulation cannot quantify uncertainty in these differences or establish revenue under five-minute settlement.
+Under the same interval-based rule, the calibrated tree earned AUD 1.266 million per year. The DLinear, DualTimesField and PatchTST blends earned an additional AUD 23,700, 32,600 and 34,700, respectively. Only the PatchTST contrast had a pointwise 95\% interval above zero (AUD 7,000 to 66,200). The tree lost AUD 459 per day on its worst 37 days. The blends lost AUD 575--648. All three intervals for the tail differences included zero (\appref{storage}).
 
 \section{Conclusion}\label{sec:conclusion}
-Local scaling, compression and anchoring together improved all three neural median forecasts. The calibrated rolling tree achieved the lowest overall QS in 2023--2024. For its 80\% interval, the joint test rejected the null of nominal coverage and independent misses in 46.3\% of daily series.
+Local scaling, compression and anchoring together improved all three neural median forecasts. The calibrated rolling tree had the lowest overall QS in 2023--2024. The joint test still rejected nominal coverage and independent misses for 46.3\% of its daily series at the 80\% level.
 
-Blending covered more high prices with narrower intervals on average. Overall QS showed no clear improvement. The two simulated blends earned more under interval-based scheduling, while the tree limited losses on the worst days. In five day-ahead markets without predispatch inputs, local scaling and compression lowered DLinear QS in all five before calibration and in three after calibration (\appref{external}).
+Blends covered more high prices with narrower intervals on average. The improvement did not extend to overall QS. Among the forecast-based schedules, the PatchTST blend earned the most under interval-based dispatch. The calibrated tree had smaller mean losses on its worst days. These exploratory simulations use hourly prices and cannot establish returns under five-minute settlement.
+
+Outside Australia, DLinear used prices alone (\appref{external}). Local scaling and compression reduced QS in five markets before calibration. With both forecasts calibrated, the local approach scored better in Nord Pool, France and Belgium and worse in PJM and Germany.

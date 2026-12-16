@@ -23,3 +23,22 @@
 运行目录中 `repo` 为源码，`verified/data` 存放经校验的澳洲输入，`verified/archive` 存放逐小时预测，`archive` 包含清单、评估记录和冻结配置，`markets` 存放按 NP、PJM、DE、FR、BE 命名的 [epftoolbox 文件](https://github.com/jeslago/epftoolbox/tree/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/forecasts)。启动文件为 `server_queue.py`，参数分别为 `frozen`、`neural`、`lear` 和 `trees`。固定默认配置用 `defaults2021.py`，XGBoost 用 `neural.py --models xgboost --folds 2021 --arms global`。重放请使用独立输出目录，逐项比对日志和指纹。
 
 五市场主对照见 [DLinear 汇总](dlinear/summary.csv)、[差值与逐项区间](dlinear/paired.csv)和[输入与训练记录](dlinear/summary.json)。仅使用实价，按日推进，使用三个种子。作为补充，[点预测校准](markets/markets.csv)取前 364 天同小时预测残差的经验分位数，逐日滚动生成下一天的五个分位预测。使用后 364 天打分，详见[复现参数](markets/markets.json)。两个试验都用未来标签扰动检查因果顺序。覆盖率更接近目标不等于 QS 必然降低。两个实验均未验证其他市场的完整融合系统。
+
+## 可核实的结果与限制
+
+- **02** 最终记录中的 18 次按每个预测起点和提前期的最大分位数计算。早期记录中的 26 次缺少逐点明细，暂不归因于负价。塔斯马尼亚州最低点预测为 −61,386 AUD/MWh，因此把所有预测截断至 [−1,000, 16,600] 只衡量双侧截断的综合影响。
+- **13** [重采样结果](pairs/audit_pairs.json)中 7 组与存档的原 2,000 次重采样结果相符。再次使用 20,000 次居中重采样并保留 20 组校正范围后，5 组通过 5% 阈值。模型 25 对 24、28 对 25 均未通过。其余 13 组缺少原始基线预测。缺项列在 JSON 的 `method_checks`，需要静态 LightGBM、DLinear、PatchTST、TimeXer 原始及校准预测和滚动 LEAR 预测。未来如恢复原件，先核对区域评分与样本时间，再重新计算。
+- **15** [首轮计时](trees/NSW1_timing.json)和[配置](trees/run.json)仅代表共享服务器上新南威尔士州的 2022 年下半年首轮。LightGBM 4.6.0 使用 16 个 CPU 线程，120 个模型的重估耗时 255.3 秒。预热 5 次后计时 100 次，单起点推理中位数为 7.54 毫秒，加上校准为 7.93 毫秒，后者第 95 百分位数为 9.41 毫秒。未含特征提取和超参数选择。
+- **19** [汇总结果](storage/storage_summary.csv)、[收益差与区间](storage/storage_paired.csv)、[删日检验](storage/storage_730_check.csv)和[独立复核](storage/storage_check.json)取代缺少逐日证据的旧表。独立核对 94,299 条日现金流，逐小时价格由原始 CSV 核实，前向与后向最优值吻合。完全预知价格时年化净收益为 1,866.7 千澳元。任意删去一个共同日期后的范围为 1,767.3 至 1,869.0 千澳元，无法还原旧值 1,270.9。不能单独归因于多算一天，也无法确认旧实现为何不同。风险系数为 0.25 时，只有 PatchTST 融合相对校准树的收益增量逐项区间完全高于零。三个尾部均值差的区间均包含零。
+- **20** 价格单变量的 DLinear 共 5 个市场、2 种输入方案、3 个种子，30 次拟合。校准后，局部缩放与压缩相对全局标准化的 QS 差值在北欧、法国和比利时为负，在 PJM 和德国为正。后两者区间含零。没有测试预调度锚定在国外的效果。
+
+## 后台计算
+
+工作目录的 `logs` 存放运行记录，`out` 存放任务输出。已提交的结果按表中所列范围使用，单地区或单种子的临时文件不合并到论文主结果。未创建周期任务。原始一次性盲测没有重启。
+
+| 问题 | 服务器输出子目录 | 完成后核验 |
+| --- | --- | --- |
+| 08 | `out/dlinear/2021`、`out/patchtst`、`out/full` 及相应 2022H2 结果 | 各模型两折、三区、六个对照。分折报告，外层无仿射归一化与完整可学习 RevIN 有别。DLinear 目录根部的 summary.json 是五市场实验，澳洲汇总名为 summary_*.json。 |
+| 09、15 | `out/trees` 及 `out/trees_other` | NSW1 与 QLD1、TAS1 分组运行。合并时对三区等权，不能对两个组均值直接平均。 |
+| 11 | `out/timexer`、`out/xgb`、`out/lear`、`out/defaults` | 只有全部区域结束才报告各模型的汇总。初次 LEAR 子进程无法反序列化周度拟合函数，提交 e93e2c9 修复入口后继续运行，恢复记录为 logs/lear_resume.queue。 |
+| 10 | `out/calibration` | 查看 calibration_audit.json 及 140 项原表单元格核对。检查新计算的标准差分母和对称缩放定义。 |

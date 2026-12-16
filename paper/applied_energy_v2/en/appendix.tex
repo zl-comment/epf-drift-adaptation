@@ -49,7 +49,7 @@ The final column of \tabref{full} combines the standard scores for the 80\% and 
 We calculate this score from unrounded QS and MAE. It provides no independent evidence.
 \end{samepage}
 
-\textbf{Computation.} Each refit estimates 120 models per region (24 leads and five quantiles). The main evaluation took 331.8 minutes across regions and seeds, including training, refitting, forecasting, calibration and paired comparisons. Neural models used GPUs and LightGBM used 16 CPU threads. Hardware specifications and separate refit and forecast times were unavailable. The total cannot establish forecast latency.
+\textbf{Computation.} The original evaluation took 331.8 minutes across all models, regions and seeds. We separately timed the first 42-day refit in New South Wales in July 2022. The shared server had a Xeon Platinum 8352V CPU, 251 GiB of RAM and four RTX 4090 GPUs. LightGBM used 16 CPU threads. Fitting 120 models to 17,451 rows took 255.3 s, including binning but excluding round selection. With features and models in memory, we timed 100 forecasts after five warm-up calls. Median latency for 24 leads and five quantiles was 7.54 ms. With LS-ACI it was 7.93 ms (95th percentile 9.41 ms). These timings exclude data acquisition and feature construction.
 
 \input{tables/regional}
 
@@ -58,7 +58,7 @@ We calculate this score from unrounded QS and MAE. It provides no independent ev
 
 \input{tables/bootstrap}
 
-In \tabref{bootstrap}, $f_{\geq 0}$ is the fraction of draws with $\Delta\mathrm{QS}\geq0$. A zero means none of 2,000 draws. Because the draws were uncentred, these fractions do not give null-based $p$-values. We report pointwise intervals and make no joint significance claim for the 20 contrasts. The archive lacks the individual predictions for some baselines needed to reconstruct the full joint distribution.
+In \tabref{bootstrap}, $f_{\geq 0}$ is the uncentred fraction of draws with $\Delta\mathrm{QS}\geq0$. A zero means none of 2,000 draws. We separately reproduced seven contrasts from individual forecasts. For each, we centred 20,000 block draws at the observed difference and counted absolute deviations at least as large as the absolute difference. We added one to both the count and the denominator. The two-sided Holm adjustment ($p_{\mathrm{H}}$) retained all 20 comparisons. Missing forecasts precluded 13 tests (dashes), assigned one only for ranking. Five of the seven contrasts passed the 5\% threshold. This retrospective analysis conditions on the fitted forecasts.
 
 \Needspace{8\baselineskip}
 \tabref{paired} extends the analysis retrospectively. The original comparison of models 28 and 25 provides a check on overall QS and MAE. Each draw divides regional high-price totals by the corresponding number of sampled high-price cases. We average the resulting regional means equally. The 95\% intervals use the 2.5th and 97.5th percentiles of 2,000 draws.
@@ -104,9 +104,9 @@ We compare $\lambda=0$ with $\lambda=0.25$. The latter discounts potential gains
 
 \input{tables/battery}
 
-The simulation covers 730 non-overlapping days. Results are averages across three regions and three seeds. The source summary omits the date of the missing day and daily earnings. This simulation and the separate calibration comparison in \appref{alternatives} are exploratory.
+At midnight AEST, we schedule the next 24 hours using forecasts from the main evaluation. The 731 days cover 2023 and 2024 without gaps. We average daily net revenue across regions and seeds and multiply by 365. We compute tail means separately for each strategy, region and seed before averaging. The worst days can differ across strategies. We verified the schedules and cash flows against the original hourly prices using a forward dynamic programme.
 
-Under the interval-based rule, the DualTimesField blend yielded the highest annualised net revenue. The calibrated tree had the lowest proportion of loss days. The original DualTimesField model had the smallest average loss on the worst 5\% of days. The preferred strategy depends on the operator's objective.
+We resampled seven-day blocks jointly across strategies and regions 2,000 times. We reselected the worst 5\% of days in each draw, rounding the count up. Pointwise 95\% intervals for annualised gains over the calibrated tree at $\lambda=0.25$ were $[-6.5,54.0]$, $[-28.5,102.3]$ and $[7.0,66.2]$ thousand AUD for DLinear, DualTimesField and PatchTST, respectively. With 14-day blocks, only the PatchTST interval remained above zero ($[6.6,66.1]$). These exploratory intervals do not adjust for multiple comparisons.
 
 \appsection{external}{Daily forecasts without predispatch prices}
 We used day-ahead prices from Nord Pool (NP), PJM in the United States and EPEX in Germany (DE), France (FR) and Belgium (BE). A fixed \href{https://github.com/jeslago/epftoolbox/tree/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/forecasts}{epftoolbox release}~\cite{lago2021forecasting} provided 728 days per market. Once a day, DLinear used the previous 72 hours to forecast the next 24. The first 308 days provided 305 training examples. We reserved 56 days for early stopping and the final 364 for evaluation. We fitted each market separately with identical settings and three seeds.
