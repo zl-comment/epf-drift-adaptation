@@ -1,0 +1,77 @@
+{
+  "design": {
+    "fold": "2021",
+    "seed": 2026,
+    "model": "ddnn_jsu",
+    "region": "QLD1",
+    "params": {
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0001,
+      "hidden_dims": [
+        128,
+        64
+      ],
+      "dropout_rate": 0.1,
+      "use_batch_norm": true,
+      "max_sigma": 1.0,
+      "max_lam": 3.0,
+      "max_mu": 1.5,
+      "selection_metric": "qs5",
+      "lr_scheduler": "cosine"
+    },
+    "source_fingerprint": "3d0cd5e00d04aacffc68fd750fc19ee642be14f19149118dfa9e508ef583dac8",
+    "training": {
+      "epochs": 100,
+      "patience": 15,
+      "batch_size": 256,
+      "fit_internal_asinh": false
+    },
+    "trial": 0,
+    "hpo": false,
+    "splits": {
+      "train": {
+        "n": 50114,
+        "first_origin": 1420293600,
+        "last_target": 1600866000,
+        "sample_hash": "68f1a165ba47dde7bf11b50d6abdebd39cf91a182faddbf7129f60659debf22b",
+        "input_hash": "49813285171b8a7bdd5f72de8c0d5cde3d478fede1ff5d99bb5c2e8b7b40164f",
+        "preprocessing_hash": "74a0f028be9e393fa76481d40736dac613d90b6e27d2a69eb32149339a563c88"
+      },
+      "early_stop": {
+        "n": 1009,
+        "first_origin": 1600869600,
+        "last_target": 1604581200,
+        "sample_hash": "8e7e600610e63be5ce273f1d0d7198b72a0f9009fce228db88010ff5e7af4e65",
+        "input_hash": "a25f79fb8a33c89c465f77e2d91f7d32ed58d6e41a5ab6dfd38edd1d7389e055",
+        "preprocessing_hash": "74a0f028be9e393fa76481d40736dac613d90b6e27d2a69eb32149339a563c88"
+      },
+      "eval": {
+        "n": 8737,
+        "first_origin": 1609423200,
+        "last_target": 1640955600,
+        "sample_hash": "8d170283b1a4043f8aee81e6c61f88ae9ead3da1782fe4d6cb8b6b5972af6368",
+        "input_hash": "11572ce78843656abd007b71b566f41802055eab1adccc14d4f61f1c8d8a9aec",
+        "preprocessing_hash": "74a0f028be9e393fa76481d40736dac613d90b6e27d2a69eb32149339a563c88"
+      }
+    },
+    "calibration": "none"
+  },
+  "metrics": {
+    "qs": 39.61414917995812,
+    "mae": 51.285698778614766,
+    "cov80": 0.6034346266834535,
+    "width80": 49.72077160568072,
+    "cov90": 0.7281484872763344,
+    "width90": 67.04725111836429,
+    "rmse_pooled": 334.0060686283341
+  },
+  "details": {
+    "best_epoch": 48,
+    "epochs_executed": 64,
+    "vst_mode": "identity"
+  },
+  "predictions_sha256": "bd00e065ea945e6b167da1f79cc2fbe1b8e2a337d4c0f4ab8fa5a257a6f284e5",
+  "device": "cuda:3",
+  "torch": "2.1.2+cu121",
+  "numpy": "1.26.4"
+}

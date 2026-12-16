@@ -1,0 +1,66 @@
+{
+  "base_commit": "0313d2022592900bbb1c5d30aaeffe49c0d73f2f",
+  "protocol_branch": "research/ae-v2-server93-20261216",
+  "checkout_commit": null,
+  "checkout_branch": null,
+  "sources_sha256": {
+    "calibration.py": "5ff0524a9fd9680d0afd8f883a211a2b274b8989fa7adebd9e39d9d7918791f4",
+    "online_calibrator.py": "82ee753ecc1f4b0bc59538e4853d4d375c019a7466959ac36715077cba028914"
+  },
+  "archive_sha256": {
+    "NSW1": "bece79ee707391a3ead8176802941980deb6fd9b89e8b3950d1b7efe52d3372a",
+    "QLD1": "3d4e465e27d0cbc9e48dc03c819ca884bf5786353e7f3aa2e8c7571faebac67e",
+    "TAS1": "a06151dfbc93f8c309f241295773ce48932b8a3665445bf4e8dcd02e46f98415"
+  },
+  "numpy": "1.26.4",
+  "python": "3.11.7",
+  "regions": [
+    "NSW1",
+    "QLD1",
+    "TAS1"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "bootstrap": {
+    "block_days": [
+      7,
+      14
+    ],
+    "draws": 2000,
+    "seed": 2026,
+    "design": "paired non-overlapping calendar blocks including short final block, same draws for all regions, seeds and methods, pointwise percentile 95%"
+  },
+  "origins": 17521,
+  "leads": 24,
+  "workers": 6,
+  "parameters": {
+    "common": {
+      "w_loc": 28,
+      "beta_loc": 1.0,
+      "c_loc": 40.0,
+      "s_min": 2.0,
+      "kappa_bounds": [
+        0.65,
+        2.2
+      ]
+    },
+    "aci": {
+      "eta": 0.03,
+      "rho": 0.001
+    },
+    "cqr": {
+      "w_scale": 56,
+      "lambda_scale": 0.65,
+      "scale_stride_hours": 6,
+      "min_scale_origins": 48
+    }
+  },
+  "initialization": "cold start 2023-01-01 00:00 AEST, complete origins after 24 hours",
+  "symmetric": "reconstructed shared log multiplier per interval, total misses minus target",
+  "extensions": "location_floor uses unit multipliers. DLinear and PatchTST blends use equal weights on archived uncalibrated forecasts.",
+  "table_D_cells": 140,
+  "mismatches": []
+}

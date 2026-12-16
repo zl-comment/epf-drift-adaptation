@@ -1,0 +1,323 @@
+{
+  "base": "1335401eaf4aed4b2f07197cb8f01683f6b97a93",
+  "branch": "research/ae-v2-gatets-20261216",
+  "sources": {
+    "configs/fair_sota/fair_baseline_v1.yaml": "342949c4f6b1c6626f443f4307c89939b3d382118cdbeae236a638c5a6dab109",
+    "forecasting/__init__.py": "759a831531249ddb776fba8b62e019408e24751e9583375322098789b79a5788",
+    "forecasting/aligned_baselines.py": "3fc83407eceee110ffbd87e78340015056f7708c9a6dff38abe661312b8b9a76",
+    "forecasting/aligned_inputs.py": "c5da3f7c9c8ef6467f13fc7fd843df650c9b6db66e01a2fd578feb0837eddc04",
+    "forecasting/aligned_runner.py": "031c1ef135435dae897a64cd38f12cb2c1d613f7ef86e1bdd57e6f28dc4aa5e9",
+    "forecasting/aligned_scoring.py": "b38ac37d1afc5e0053400c7e6fc86d9b2f8d7d7362d06d91794e54819e74f8ef",
+    "forecasting/baselines.py": "9ff7005da6382c44083acc280ae59baf81abdd4ae1c2cb95d628aa373565b792",
+    "forecasting/build_pdpasa_exogenous.py": "78d7851cafb8513beec148c78c461ed2a18044f7e4d8a0f98fb3a4cc61d9cdc7",
+    "forecasting/build_predispatch_exogenous.py": "e55eb47d81a29321fac85ac119ffd8fc70d37dced583d568892f82c604b33d46",
+    "forecasting/common/__init__.py": "f36d3fcb5a7bc934c78d103adba77b5ec4dbb30faa2495e607b3375e1201d729",
+    "forecasting/common/calibration.py": "c5e0fffebe491f8243aa5bb2323efde4891d2d3c290741c758a167472e7d6962",
+    "forecasting/common/frozen_base.py": "86eee3979d5b6a0482c83a4f10167e9a2d88534e95388825384d495b760b9854",
+    "forecasting/common/native_trainer.py": "e3f23f23a71dabf4eb35cd1d3de592b2d1b6da833c6b3b31a95637111eb58647",
+    "forecasting/common/neural.py": "94e63e7827a570260ccd79b1463b370f165b60623622f6edb5e62901c498ade5",
+    "forecasting/datasets.py": "29452be34715ccf1f60ae129c06500c84c43ab3d98885d2ba5e1ff688bff0271",
+    "forecasting/ddnn_jsu/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "forecasting/ddnn_jsu/model.py": "4f90709f7f2a671084aabd2318fa1c1b240d8417fcdcf672cb6e479ef026341f",
+    "forecasting/dlinear/__init__.py": "aefeb262a40b0680a789b5075ee07f86bb7a766fb1ea0fc7c33712010cf654e4",
+    "forecasting/dlinear/model.py": "f8cbe4a374279f88378449507fd9507c3b94584b4d24c230343b58f4514fbc36",
+    "forecasting/drift_adaptation/__init__.py": "74cacf8609e8eee375082017a64b9475f3d045715f360aea46370ff8d6666084",
+    "forecasting/drift_adaptation/_lgbm_worker.py": "8e27d929cf135b073ae23e22f5bdbc81c73d2bb92426f36fd327b18a8f88540a",
+    "forecasting/drift_adaptation/online_calibrator.py": "82ee753ecc1f4b0bc59538e4853d4d375c019a7466959ac36715077cba028914",
+    "forecasting/drift_adaptation/robust_anchor_norm.py": "48111d814592f363f95fd41bed594bd6e5184c0beeb6a7693a5002c3d6e3baa7",
+    "forecasting/drift_adaptation/rolling_gbdt.py": "ecd009a22b00db4592d959c5e2e46061ccd04d3fd69556b7b859e9ba717eac2b",
+    "forecasting/evaluate_paper_metrics.py": "4f588a250b77c3a511c758a077a77101d220cc3f5eb769a6f7c32cdf305ea907",
+    "forecasting/fair_eval_test.py": "af116a7f76c139480792bfa6c230c27d510aed76e2d153597f8c90a68c0e9bab",
+    "forecasting/fair_hpo.py": "7967f3954e1976f7e5659a1ed67341d654a5c81fb8d20eeb6d078918092df482",
+    "forecasting/full/__init__.py": "14cdf3526e124ac2633880fd35b1eaee87adadda3d8c4230be3166a6ba40914e",
+    "forecasting/full/loss.py": "ed4c3c24b287f903e2c2a9e9518e964ab11bb80aedf613ab4d809c08ee7a658f",
+    "forecasting/full/model.py": "2d45183e542b5e883e0c69254bf42ec5b663bd81a9b6b9767778816244432ad3",
+    "forecasting/gatets/__init__.py": "b336beda9748e0701b6e4d0fcfaa7b8e7300774b35c0b980b7f1a5accfd9f958",
+    "forecasting/gatets/model.py": "9c6de88465102ad8d7dd13caf22b1de28d97f716bf2a699e2932ba8d674b4f05",
+    "forecasting/gatets/vendor/new_moe.py": "0e7d9c23e55b3dcf9ee8984e1a21cb5e4b17353d9ee7cd4d5ffbf4c1b0d4bb54",
+    "forecasting/gbdt_baseline.py": "64fe29d028d4591aca34a5028a57c2a2143d864f31dfaa740935f890519c1c20",
+    "forecasting/general_baselines.py": "71a246c671e5cd995d808bc93010164d3da55248983452036102f037e49ac687",
+    "forecasting/lasso/__init__.py": "38c9cff7a0b9a76bc2b6de730b70b1b904bfdf8ff6da42ef791073934accb806",
+    "forecasting/lasso/model.py": "d17f6b7296a7d65fb776195aec007a992985c0f1d3b4b27d1df8481852b6dd34",
+    "forecasting/lear/__init__.py": "356edda48913cb5bc3f0dc874076eb9d08e9bc3d69b7d9adbe94982a452a547b",
+    "forecasting/lear/model.py": "f0e140de063ef6212c1ac08a94a8534ff3534f3e3d3efa9e8b8e4ea7f4d63e50",
+    "forecasting/lear/rolling.py": "99641a1ab17f117cfaaa0f5f1976b93cd22508cfd9e601a6ed71d2eb53563b5a",
+    "forecasting/lightgbm/__init__.py": "d17baa91be648f9b6b70ac6e797e753b5c5c0c771672166eb453f9015258f92d",
+    "forecasting/lightgbm/model.py": "f14ef643a3c5c7f4977da22942658c5345e3869978c4d187345e50aa032f9622",
+    "forecasting/lightgbm/predictor.py": "1464ed7def54a67a406f9d937a6a6d5b7f87d5c8d7f35a169306f28376fc9fe3",
+    "forecasting/linear/__init__.py": "f15643aff714998760ca1f71989dc3dddc1701a18d3d05ee63a3815249710567",
+    "forecasting/linear/model.py": "6f6c722778f34994e77482d15aaa6283ca08feb68f35db49574d9c4babf80f99",
+    "forecasting/losses.py": "d939c9c6734d1099a1501c7ce33c7b7ad65a761fd22377a25cf5923133f67995",
+    "forecasting/mlp/__init__.py": "a02bc1d47cb4ab35d42a7bf7811a07c3ed1bd04f29b95bec21ef19395b9667ce",
+    "forecasting/mlp/model.py": "269bc552876c1ed09823a9a121b13abf0b17b09b6008e363355292ae120b0d8e",
+    "forecasting/models.py": "8bf68f22e8f88baa6ed3b1f86b55012215b66edeeaf47c3da37fa5e10f2c76fb",
+    "forecasting/no_fields/__init__.py": "8fd1967583461de08757093228478bed35699ba0d1acef058f8776d901e1b7d8",
+    "forecasting/no_fields/model.py": "329100971914b8aa54afc34ad0e62706acda893e1a09eef2b425deb37be7c250",
+    "forecasting/patchtst/__init__.py": "5784b0f339f51b9d6e1ebebc57c97002b1017dc837faccca06269e7587fc3c96",
+    "forecasting/patchtst/model.py": "bb6d4942fdd2f3c8513733f4238a1ef75c45e3c363a60eada13611d74f3dad90",
+    "forecasting/timexer/__init__.py": "529b76302e8beaedb9ec1b2d74ad21ae1224723fa4ed25021b3825c13155eece",
+    "forecasting/timexer/model.py": "695925de05abae6cc2b5197687446593dc88d2ab452a95a02c881860742f9651",
+    "forecasting/timexer/vendor/__init__.py": "af89a60f77952a9bf2f6b29e4f6e7802a642972642ffb4ddd35c466e447e8ac8",
+    "forecasting/timexer/vendor/layers.py": "f8677f2c0ea6bdab5babd2800603d441990c927838f8a261b1ae4147e6dea316",
+    "forecasting/timexer/vendor/model.py": "61fe898163fd18f55a7bbe66b6cf0d4c9eaaa034757d07387b9a468324fde378",
+    "forecasting/timexer/vendor/upstream_attention.py": "6f6592aed0753e342fc04c01db70528c2eb191eeb067cd5fd4c8d348fddcb794",
+    "forecasting/timexer/vendor/upstream_embed.py": "17e7c3577324c41a0da427a199c955b782fde905aabb1f7cbc3c4e15ebd4ae35",
+    "forecasting/timexer/vendor/upstream_masking.py": "5976ac3dc84915d0d294c1761573bc18434751f29ec421bcca5a9b280de46bae",
+    "forecasting/timexer/vendor/upstream_model.py": "b334d7869544d0a5de7a35501d0342d7bd0be4ebda06ccc045855a42819728c0",
+    "forecasting/train.py": "490aed4e9aa7ad7251a02f8ab13e3a297186fb081b149cd5973d78f152da23e0",
+    "forecasting/xgboost/__init__.py": "91ef023fe6d0411992bfbe824d76293a09607b4d3ab9c5e63ed7b50543fe5806",
+    "forecasting/xgboost/model.py": "d9aca377fbc15d4ce0b2f11ea04ced53505324ca24b438895ef65a6a98a85319",
+    "scripts/ae_revision/neural.py": "ede3669f394b4f2653d5e135d129f1884aa7f7da28b7e642f5f3829186e6cad6",
+    "scripts/run_route3_dev_validation.py": "c650019865045b4249de3fb29bbf4b7fcb117614d7c7a8eb99e3775804deab24",
+    "src/dualfield/__init__.py": "a7303158f93c45c6ee80585b73bf5b6488d590cc2d8bc997d2d0d027692cb662",
+    "src/dualfield/core.py": "fb5a13f878e430a14f2746fb51b0b956deedfc6c332d9da189f3b3ff54a30a19",
+    "scripts/ae_revision/probe_gate.py": "56d49e1f5c70cfb9539ea658af5873a4071d4ceca114eb787880a01ec1195352",
+    "scripts/ae_revision/defaults2021.py": "7c96cfc65c0669f868402bab4166f8444d20ce3b6ebc442e31ceb973a65f694b"
+  },
+  "training": {
+    "epochs": 100,
+    "patience": 15,
+    "batch_size": 256,
+    "fit_internal_asinh": false
+  },
+  "seed": 2026,
+  "params": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.1,
+    "adapter_hidden": 64,
+    "lr_scheduler": "cosine",
+    "adapter_type": "nonlinear"
+  },
+  "inputs": {
+    "train": {
+      "n": 50114,
+      "first_origin": 1420293600,
+      "last_target": 1600866000,
+      "sample_hash": "7a00376cd82748d9a15d03e4a6241a523bee9c3d0421cc509b9664d9d573c0cf",
+      "input_hash": "343cd0cb6b415b6021a1cebc04fab967a77c540a735afb7c82a6356a3b4e916a",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+    },
+    "early_stop": {
+      "n": 1009,
+      "first_origin": 1600869600,
+      "last_target": 1604581200,
+      "sample_hash": "dae9b2d963bded964ab79495dbcfe352d59e9329d2d6ff1cf05cfa50255a1b68",
+      "input_hash": "9ea0082ae7d70934c859fa313fa91286489297c053380a441c8d85d66b916a3e",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+    },
+    "eval": {
+      "n": 8737,
+      "first_origin": 1609423200,
+      "last_target": 1640955600,
+      "sample_hash": "086329ca9bf0850a2eadc1c0c9b766a657879edb116dfdab1279c311d7dd8d6f",
+      "input_hash": "c392bcd32245965fe0c68d218e4ec0b60d419c709b07fedc0698728294189f78",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+    }
+  },
+  "torch": "2.1.2+cu121",
+  "device": "cuda:3",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "step": 5975,
+  "stage": "gradient_norm",
+  "reason": "The total norm of order 2.0 for gradients from `parameters` is non-finite, so it cannot be clipped. To disable this error and scale the gradients by the non-finite norm anyway, set `error_if_nonfinite=False`",
+  "inputs_at_failure": {
+    "history_values": {
+      "shape": [
+        256,
+        72,
+        2
+      ],
+      "bad": 0,
+      "maxabs": 79.26386260986328
+    },
+    "history_calendar": {
+      "shape": [
+        256,
+        72,
+        10
+      ],
+      "bad": 0,
+      "maxabs": 2.1219983100891113
+    },
+    "future_calendar": {
+      "shape": [
+        256,
+        24,
+        10
+      ],
+      "bad": 0,
+      "maxabs": 2.1219983100891113
+    },
+    "origin_context": {
+      "shape": [
+        256,
+        1
+      ],
+      "bad": 0,
+      "maxabs": 2.24198579788208
+    },
+    "future_exogenous": {
+      "shape": [
+        256,
+        24,
+        11
+      ],
+      "bad": 0,
+      "maxabs": 16.528560638427734
+    },
+    "ctf_exogenous": {
+      "shape": [
+        256,
+        24,
+        1
+      ],
+      "bad": 0,
+      "maxabs": 3.7592384815216064
+    },
+    "quantile_exogenous": {
+      "shape": [
+        256,
+        24,
+        3
+      ],
+      "bad": 0,
+      "maxabs": 14.22956657409668
+    },
+    "target_price": {
+      "shape": [
+        256,
+        24,
+        1
+      ],
+      "bad": 0,
+      "maxabs": 10.308381080627441
+    },
+    "target_quantile": {
+      "shape": [
+        256,
+        24,
+        1
+      ],
+      "bad": 0,
+      "maxabs": 10.308381080627441
+    },
+    "target_price_raw": {
+      "shape": [
+        256,
+        24,
+        1
+      ],
+      "bad": 0,
+      "maxabs": 1332.1300048828125
+    }
+  },
+  "default": {
+    "attention": {
+      "input": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 34.57832336425781
+      },
+      "output": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 1.5069094896316528
+      },
+      "grad_output": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 0.0003573816211428493
+      },
+      "grad_input_with_residual": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 3456,
+        "maxabs": 0.0003220019571017474
+      }
+    },
+    "forecast": {
+      "shape": [
+        256,
+        24,
+        5
+      ],
+      "bad": 0,
+      "maxabs": 26.46074867248535
+    },
+    "loss": 0.022285517305135727,
+    "invalid_gradients": [
+      "backbone.pos_embedding",
+      "backbone.value_embed.weight",
+      "backbone.value_embed.bias",
+      "backbone.layers.0.self_attn.in_proj_weight",
+      "backbone.layers.0.self_attn.in_proj_bias"
+    ]
+  },
+  "math_only": {
+    "attention": {
+      "input": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 34.57832336425781
+      },
+      "output": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 1.5068178176879883
+      },
+      "grad_output": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 0.0003262307436671108
+      },
+      "grad_input_with_residual": {
+        "shape": [
+          256,
+          72,
+          48
+        ],
+        "bad": 0,
+        "maxabs": 0.00029406356043182313
+      }
+    },
+    "forecast": {
+      "shape": [
+        256,
+        24,
+        5
+      ],
+      "bad": 0,
+      "maxabs": 26.571481704711914
+    },
+    "loss": 0.02230777032673359,
+    "invalid_gradients": []
+  }
+}

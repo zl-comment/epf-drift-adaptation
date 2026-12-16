@@ -1,0 +1,70 @@
+{
+  "design": {
+    "fold": "2021",
+    "seed": 2026,
+    "model": "mlp",
+    "region": "NSW1",
+    "params": {
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "hidden": 128,
+      "layers": 2,
+      "dropout": 0.1,
+      "use_layer_norm": true,
+      "lr_scheduler": "cosine"
+    },
+    "source_fingerprint": "3d0cd5e00d04aacffc68fd750fc19ee642be14f19149118dfa9e508ef583dac8",
+    "training": {
+      "epochs": 100,
+      "patience": 15,
+      "batch_size": 256,
+      "fit_internal_asinh": false
+    },
+    "trial": 0,
+    "hpo": false,
+    "splits": {
+      "train": {
+        "n": 50114,
+        "first_origin": 1420293600,
+        "last_target": 1600866000,
+        "sample_hash": "7a00376cd82748d9a15d03e4a6241a523bee9c3d0421cc509b9664d9d573c0cf",
+        "input_hash": "343cd0cb6b415b6021a1cebc04fab967a77c540a735afb7c82a6356a3b4e916a",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      },
+      "early_stop": {
+        "n": 1009,
+        "first_origin": 1600869600,
+        "last_target": 1604581200,
+        "sample_hash": "dae9b2d963bded964ab79495dbcfe352d59e9329d2d6ff1cf05cfa50255a1b68",
+        "input_hash": "9ea0082ae7d70934c859fa313fa91286489297c053380a441c8d85d66b916a3e",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      },
+      "eval": {
+        "n": 8737,
+        "first_origin": 1609423200,
+        "last_target": 1640955600,
+        "sample_hash": "086329ca9bf0850a2eadc1c0c9b766a657879edb116dfdab1279c311d7dd8d6f",
+        "input_hash": "c392bcd32245965fe0c68d218e4ec0b60d419c709b07fedc0698728294189f78",
+        "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c"
+      }
+    },
+    "calibration": "none"
+  },
+  "metrics": {
+    "qs": 21.382211845788206,
+    "mae": 30.756652001563847,
+    "cov80": 0.690635611003014,
+    "width80": 41.86383549498814,
+    "cov90": 0.8075903246728473,
+    "width90": 57.15467490530549,
+    "rmse_pooled": 170.77147919449496
+  },
+  "details": {
+    "best_epoch": 11,
+    "epochs_executed": 27
+  },
+  "predictions_sha256": "67671b91cd56889b47d2d379b9ef6b403abb253989098ba694c8185d942eedac",
+  "device": "cuda:3",
+  "torch": "2.1.2+cu121",
+  "numpy": "1.26.4"
+}

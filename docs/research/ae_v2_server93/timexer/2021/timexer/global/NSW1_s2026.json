@@ -1,0 +1,90 @@
+{
+  "design": {
+    "region": "NSW1",
+    "fold": "2021",
+    "model": "timexer",
+    "arm": "global",
+    "seed": 2026,
+    "architecture": {
+      "learning_rate": 0.001,
+      "weight_decay": 1e-05,
+      "d_model": 128,
+      "e_layers": 3,
+      "dropout": 0.2,
+      "lr_scheduler": "none"
+    },
+    "config_sha256": "baa17676c213dcef2656d44f83c88d9e6328feebe23d1b8352db728bcad66148",
+    "transform": null,
+    "training": {
+      "epochs": 100,
+      "patience": 15,
+      "batch_size": 256
+    },
+    "source_fingerprint": "358fec8171e4bd56b726d478d6c14017c6b8b51bfe288101ede8f5c0e28dbba1"
+  },
+  "details": {
+    "kind": "timexer",
+    "seed": 2026,
+    "mode": "global",
+    "route3_params": null,
+    "best_epoch": 18,
+    "best_selection_pinball": 6.391200996810741,
+    "epochs_executed": 34,
+    "early_stopped": true,
+    "parameters": 871288
+  },
+  "splits": {
+    "train": {
+      "n": 50114,
+      "first_origin": 1420293600,
+      "last_target": 1600866000,
+      "sample_hash": "7a00376cd82748d9a15d03e4a6241a523bee9c3d0421cc509b9664d9d573c0cf",
+      "input_hash": "343cd0cb6b415b6021a1cebc04fab967a77c540a735afb7c82a6356a3b4e916a",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c",
+      "exogenous_imputation_contracts": {
+        "predispatch_exogenous": "fold_train_raw_median_float32",
+        "interconnector_exogenous": "fold_train_raw_median_float32"
+      }
+    },
+    "early_stop": {
+      "n": 1009,
+      "first_origin": 1600869600,
+      "last_target": 1604581200,
+      "sample_hash": "dae9b2d963bded964ab79495dbcfe352d59e9329d2d6ff1cf05cfa50255a1b68",
+      "input_hash": "9ea0082ae7d70934c859fa313fa91286489297c053380a441c8d85d66b916a3e",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c",
+      "exogenous_imputation_contracts": {
+        "predispatch_exogenous": "fold_train_raw_median_float32",
+        "interconnector_exogenous": "fold_train_raw_median_float32"
+      }
+    },
+    "eval": {
+      "n": 8737,
+      "first_origin": 1609423200,
+      "last_target": 1640955600,
+      "sample_hash": "086329ca9bf0850a2eadc1c0c9b766a657879edb116dfdab1279c311d7dd8d6f",
+      "input_hash": "c392bcd32245965fe0c68d218e4ec0b60d419c709b07fedc0698728294189f78",
+      "preprocessing_hash": "2c81b33cc5f7431529db6680d85d943659eb9b59c0bf52ba7712ce01b457e89c",
+      "exogenous_imputation_contracts": {
+        "predispatch_exogenous": "fold_train_raw_median_float32",
+        "interconnector_exogenous": "fold_train_raw_median_float32"
+      }
+    }
+  },
+  "metrics": {
+    "qs": 21.98102035090059,
+    "mae": 32.094144800618494,
+    "cov80": 0.6858809278547174,
+    "width80": 57.844856939356475,
+    "cov90": 0.7979665026134066,
+    "width90": 83.10091572179087
+  },
+  "predictions_sha256": "5812272a5e49a893734a8fd75b675458e758d67876f3aca3d9df43a49b58bfb9",
+  "device": "cuda:3",
+  "torch": "2.1.2+cu121",
+  "numpy": "1.26.4",
+  "checkout": null,
+  "branch": null,
+  "base_commit": "0313d2022592900bbb1c5d30aaeffe49c0d73f2f",
+  "protocol_branch": "research/ae-v2-server93-20261216"
+}

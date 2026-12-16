@@ -1,5 +1,6 @@
 """Typeset stored server93 estimates. No numerical experiments or source data reads."""
 import csv
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,24 +56,78 @@ def battery():
 
 
 def cold():
-    saved=read('calibration',('base','rule'))
-    assert len(saved)==35
-    groups=[]
-    for base in ('tree','DLinear','PatchTST','DualTimesField','blend_DLinear',
-                 'blend_DualTimesField','blend_PatchTST'):
-        name=TREE if base=='tree' else (r'\bi{Blend}{融合} ('+base[6:]+')' if base.startswith('blend_')
-                                        else r'\bi{Anchored '+base+'}{锚定 '+base+'}')
-        rows=[]
-        for method in ('raw','LS-CQR','Sym-ACI','LS-ACI'):
-            d=saved[base,method]
-            def f(key,n=1):
-                return format(float(d[key]),f'.{n}f')
-            rows.append([name if not rows else '',method if rows else '--',
-                         f('qs',2)+r' $\pm$ '+f('qs_sd_sample',2),f('mae',2),
-                         f('cov80_pct')+r'\% / '+f('cov90_pct')+r'\%',f('width80')+' / '+f('width90')])
-        groups.append(rows)
-    inject('cold',r'\bi{Calibration from January 2023 without previous errors. QS includes the sample '
-           r'standard deviation across three seeds.}{从 2023 年 1 月开始校准，不使用此前的误差。QS 同时报告三个种子间的样本标准差。}',groups)
+    """Typeset the complete cold-start comparison separately from the main test."""
+    audit = json.loads((RESULTS / 'calibration/calibration_audit.json').read_text())
+    if audit['table_D_cells'] != 140 or audit['mismatches'] or audit['origins'] != 17521:
+        raise ValueError('The archived calibration scores did not pass the replay audit')
+    saved = read('calibration', ('base', 'rule'))
+    bases = ('tree', 'DLinear', 'PatchTST', 'DualTimesField', 'blend_DLinear',
+             'blend_DualTimesField', 'blend_PatchTST')
+    rules = {'raw': r'\bi{Raw}{未校准}', 'location_floor': r'$\kappa=1$',
+             'LS-CQR': 'LS-CQR', 'Sym-ACI': 'Sym-ACI', 'LS-ACI': 'LS-ACI'}
+    assert set(saved) == {(b, k) for b in bases for k in rules}
+    with (RESULTS / 'calibration/calibration_paired.csv').open() as f:
+        pairs = [r for r in csv.DictReader(f) if r['metric'] == 'qs'
+                 and r['candidate'] == 'LS-ACI' and r['reference'] == 'Sym-ACI']
+    by_block = {(r['base'], int(r['block_days'])): r for r in pairs}
+    assert len(pairs) == len(by_block) == 2 * len(bases)
+    lines = [
+        r'\par\smallskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{2pt}',
+        r'\captionof{table}{\bi{Calibration without prior errors, 2023--2024. '
+        r'$\Delta$QS is the difference in unrounded scores (LS-ACI minus Sym-ACI). '
+        r'Pointwise 95\% intervals use seven-day blocks.}'
+        r'{2023--2024 年无初始误差记录的校准对照。$\Delta$QS 按未舍入的分位评分计算（LS-ACI 减 Sym-ACI）。'
+        r'逐项 95\% 区间采用七日分块。}}\label{tab:cold}',
+        r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule',
+        r'\multicolumn{7}{@{}l}{\itshape \bi{A. Quantile scores (AUD/MWh)}{A. 分位评分（AUD/MWh）}}\\',
+        ' & '.join([r'\bi{Forecast}{预测方法}', *rules.values(), r'$\Delta$QS [95\%]']) + r' \\',
+        r'\midrule',
+    ]
+    for base in bases:
+        if base == 'tree':
+            label = TREE
+        elif base.startswith('blend_'):
+            label = r'\bi{Blend}{融合} (' + base[6:] + ')'
+        else:
+            label = r'\bi{Anchored ' + base + '}{锚定 ' + base + '}'
+        scores = {k: float(saved[base, k]['qs']) for k in rules}
+        for days in (7, 14):
+            row = by_block[base, days]
+            assert abs(scores['LS-ACI'] - scores['Sym-ACI'] - float(row['estimate'])) < 1e-10
+            assert float(row['low95']) <= float(row['high95'])
+        pair = by_block[base, 7]
+        delta, low, high = (float(pair[key]) for key in ('estimate', 'low95', 'high95'))
+        diff = '$' + rf'{delta:+.3f}\,[{low:.3f},{high:.3f}]$'
+        lines.append(' & '.join([label, *(f'{v:.3f}' for v in scores.values()), diff]) + r' \\')
+    lines.extend([
+        r'\midrule\end{tabular*}\par',
+        r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}',
+        r'\multicolumn{8}{@{}l}{\itshape \bi{B. Rolling tree}{B. 滚动树}}\\',
+        r' & & \multicolumn{3}{c}{80\%} & \multicolumn{3}{c}{90\%}\\',
+        r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}',
+        r'\bi{Calibration}{校准} & MAE & $C_{80}$ & $W_{80}$ & \bi{Below / above}{低于下限 / 高于上限} & '
+        r'$C_{90}$ & $W_{90}$ & \bi{Below / above}{低于下限 / 高于上限} \\',
+        r'\midrule',
+    ])
+    for rule, label in rules.items():
+        row = saved['tree', rule]
+        values = [label, format(float(row['mae']), '.2f')]
+        for level in (80, 90):
+            cov = float(row[f'cov{level}_pct'])
+            width = float(row[f'width{level}'])
+            below = float(row[f'miss_low{level}_pct'])
+            above = float(row[f'miss_high{level}_pct'])
+            assert abs(cov + below + above - 100) < 1e-8
+            values.extend([f'{cov:.2f}', f'{width:.1f}', f'{below:.2f} / {above:.2f}'])
+        lines.append(' & '.join(values) + r' \\')
+    lines.extend([
+        r'\bottomrule\end{tabular*}',
+        r'\par\smallskip\raggedright\bi{MAE and mean width ($W$) are in AUD/MWh. '
+        r'Coverage ($C$) and the fractions of prices below and above each interval are percentages.}'
+        r'{MAE 和平均区间宽度（$W$）的单位为 AUD/MWh。覆盖率（$C$）以及电价低于下限和高于上限的比例均以百分数表示。}',
+        r'\end{minipage}\par\smallskip',
+    ])
+    (TEX / 'cold.tex').write_text('\n'.join(lines) + '\n')
 
 
 if __name__=='__main__':
