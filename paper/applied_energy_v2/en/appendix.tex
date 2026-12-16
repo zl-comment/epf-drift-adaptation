@@ -36,7 +36,7 @@ In July--December 2022, paired QS differences from the calibrated rolling tree (
 
 \textbf{Rolling LEAR.} Each week we fit Lasso models on 84 and 365 days of completed observations. Each window uses an inverse hyperbolic sine transform centred at the median and scaled by the median absolute deviation divided by 0.6745. We average point forecasts in price units. On the shorter window's transformed scale we compute the 80th and 90th percentiles of 56 days of absolute out-of-sample residuals by lead. We clip transformed quantiles to $[-12,12]$ before inversion. The maximum median was 1,536,851 AUD/MWh. Root mean squared errors were 2,309.8 for LEAR and 275.0 for the calibrated tree (AUD/MWh).
 
-\textbf{Threshold sensitivity.} We used the 2023--24 financial year cap of 16,600 AUD/MWh as a fixed reference. The cap rose to 17,500 in July 2024~\cite{cap}. The two summaries agree on all three regional LEAR scores. They disagree on how many origin--lead pairs had a quantile above the reference. The first reports 26 (11 in New South Wales and 15 in Tasmania). The second reports 18 across all regions. The original LEAR forecasts are unavailable, so we leave this count unresolved. The second summary reports none for the calibrated tree or blends.
+\textbf{Extreme forecasts.} We used 16,600 AUD/MWh as a fixed threshold. The cap rose to 17,500 in July 2024~\cite{cap}. The final evaluation counted an origin and lead once if any quantile exceeded the threshold. It recorded 18 such pairs for LEAR and none for the calibrated tree or blends. An earlier diagnostic reported 26 for LEAR (11 in New South Wales and 15 in Tasmania). The regional scores agree. The missing LEAR forecasts prevent reconciliation of the counts. Clipping also affects the lower tail. The minimum point forecast in Tasmania was $-61{,}386$ AUD/MWh. We therefore interpret the clipped QS as a two-sided sensitivity check.
 
 \input{tables/full}
 
@@ -72,9 +72,9 @@ For \tabref{coverage}, we sampled every 24th forecast origin from the first test
 \input{tables/coverage}
 
 \appsection{alternatives}{Alternative calibration rules}
-\tabref{cold} starts in January 2023 without earlier errors. All three rules use the same 28-day median correction and multiplier bounds. Both adaptive rules use a learning rate of 0.03 and retention of 0.999. Sym-ACI uses one multiplier per interval. LS-ACI uses one per tail.
+\tabref{cold} starts in January 2023 without earlier errors. All three rules use the same 28-day median correction and multiplier bounds. Both adaptive rules use a learning rate of 0.03 and retention of 0.999. Sym-ACI applies a common multiplier to both sides of each interval. Their initial widths may differ. LS-ACI adjusts each tail separately.
 
-Rolling quantile calibration (LS-CQR) uses a 56-day history of completed forecasts. Updates begin after 48 complete forecasts. Every six hours, we estimate an empirical quantile across origins and leads. The signs and distances in Eqs.~\eqref{eq:feedback} and~\eqref{eq:interval} give the multiplier
+Rolling quantile calibration (LS-CQR) uses a 56-day history of completed forecasts. Every six hours we pool errors across leads and completed forecasts. The first update with at least 48 complete forecasts occurred at midnight on 4 January 2023. The signs and distances in Eqs.~\eqref{eq:feedback} and~\eqref{eq:interval} give the multiplier
 \begin{equation}
  v_\tau=Q_{1-\alpha_\tau}\!\left(\frac{b_\tau(y_{j,h}-c_{j,h})}{d_{j,h}^\tau}\right),
  \qquad \kappa_\tau=\clip(1+0.65(v_\tau-1),0.65,2.2).
@@ -107,3 +107,12 @@ We compare $\lambda=0$ with $\lambda=0.25$. The latter discounts potential gains
 The simulation covers 730 non-overlapping days. Results are averages across three regions and three seeds. The source summary omits the date of the missing day and daily earnings. This simulation and the separate calibration comparison in \appref{alternatives} are exploratory.
 
 Under the interval-based rule, the DualTimesField blend yielded the highest annualised net revenue. The calibrated tree had the lowest proportion of loss days. The original DualTimesField model had the smallest average loss on the worst 5\% of days. The preferred strategy depends on the operator's objective.
+
+\appsection{external}{Daily forecasts without predispatch prices}
+We used day-ahead prices from Nord Pool (NP), PJM in the United States and EPEX in Germany (DE), France (FR) and Belgium (BE). A fixed \href{https://github.com/jeslago/epftoolbox/tree/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/forecasts}{epftoolbox release}~\cite{lago2021forecasting} provided 728 days per market. Once a day, DLinear used the previous 72 hours to forecast the next 24. The first 308 days provided 305 training examples. We reserved 56 days for early stopping and the final 364 for evaluation. We fitted each market separately with identical settings and three seeds.
+
+Global scaling used the training mean and standard deviation. Local scaling used the median and IQR in Eq.~\eqref{eq:scale}, the bounds in \appref{fit}, $\gamma=0$ and price compression at $a=4$. LS-ACI started with no past errors. We retained all numerical thresholds in each market's price units.
+
+\input{tables/external}
+
+Local scaling and compression lowered uncalibrated QS in all five markets (\tabref{external}). After calibration, local QS remained lower in NP, FR and BE. It was higher in PJM and DE, where both intervals included zero. We averaged paired daily differences over seeds and resampled seven-day blocks 20,000 times. Fourteen-day blocks gave the same conclusions. This comparison omits the rolling tree and blends. Daily forecast times follow the published grid and may differ from auction deadlines.

@@ -1,4 +1,4 @@
-- Predispatch anchoring and local scaling reduce neural MAE by 7.1–7.5 AUD/MWh.
+- Local scaling, compression and anchoring cut neural MAE by 7.1–7.5 AUD/MWh.
 - With equal calibration, the rolling tree lowers QS by 0.95 AUD/MWh.
 - Calibration raises the rolling tree's 80% interval coverage from 69.3% to 78.4%.
 - At high prices, blends cover more cases with narrower intervals on average.
