@@ -1,0 +1,13 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{历史评价与测试期的用途。各轮初次拟合均使用评价期之前的数据，滚动树随后按既定周期重估。}\label{tab:periods}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l p{.50\linewidth}@{}}\toprule
+时期 & 阶段 & 数据用途\\
+\midrule
+2015--2021 & 正式训练 & 拟合主测试中的固定模型。\\
+2020 & 历史评价 & 筛选自适应参数及融合权重。\\
+2021 & 历史评价 & 基于更早的训练窗口评价入选方案。\\
+2022 年上半年 & 模型开发 & 基线配置初筛、确定训练停止时点，并与 2020 年共同用于自适应参数筛选。\\
+2022 年下半年 & 模型选择与校准 & 确定基线配置，评价自适应方案，为正式测试提供初始校准误差。\\
+2023--2024 & 正式测试 & 按预先确定的更新规则评价预测结果。\\
+\bottomrule\end{tabular*}
+\end{table}

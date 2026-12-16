@@ -1,0 +1,18 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{2023--2024 年三个地区的总体预测表现。融合方案均采用同一滚动树，括号内为与之组合的锚定网络。}\label{tab:test}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+预测方法 & 校准 & QS & MAE & $C_{80}$ & $C_{90}$ & $W_{80}$ & $W_{90}$ \\
+\midrule
+LightGBM & -- & 24.01\,$\pm$\,0.01 & 37.06 & 72.4 & 84.9 & 82.6 & 133.0 \\
+LightGBM & LS-ACI & 23.96\,$\pm$\,0.01 & 36.64 & 78.4 & 88.7 & 100.1 & 150.2 \\
+滚动 LEAR & CP & 30.05\,$\pm$\,0.00 & 45.07 & 80.3 & 89.8 & 93.7 & 133.3 \\
+\midrule
+滚动树 & -- & 23.02\,$\pm$\,0.01 & 34.54 & 69.3 & 83.7 & 73.6 & 125.7 \\
+滚动树 & LS-ACI & 23.01\,$\pm$\,0.01 & 34.50 & 78.4 & 88.9 & 96.5 & 153.7 \\
+\midrule
+融合 (DLinear) & LS-ACI & 23.11\,$\pm$\,0.04 & 34.77 & 80.7 & 90.5 & 94.9 & 143.3 \\
+融合 (DualTimesField) & LS-ACI & 23.19\,$\pm$\,0.02 & 35.15 & 81.2 & 91.1 & 92.5 & 138.6 \\
+融合 (PatchTST) & LS-ACI & 23.22\,$\pm$\,0.07 & 35.23 & 80.3 & 90.4 & 96.1 & 142.8 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize QS 列为三个种子的均值及样本标准差。$C$ 为覆盖率（\%），$W$ 为平均宽度。评分、误差和宽度的单位为 AUD/MWh。CP 表示基于残差的共形预测，横线表示未校准。
+\end{table}

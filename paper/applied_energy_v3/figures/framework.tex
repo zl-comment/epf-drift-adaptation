@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1mm,y=1mm,
+  input/.style={draw=navy!65,fill=navy!3,align=center,inner sep=1.1mm,
+      rounded corners=1mm,font=\small,text=navy,minimum width=43mm,minimum height=14mm},
+  mixing/.style={input,fill=orange!6,draw=orange!75!black,minimum width=33mm},
+  adj/.style={input,fill=teal!4,draw=teal!85,minimum height=11mm,minimum width=32mm},
+  arrow/.style={-{Stealth[length=1.9mm]},line width=.65pt,draw=navy!80},
+  result/.style={anchor=west,text=navy,font=\small,align=left,inner sep=.3mm}]
+\node[input] (t) at (22,26) {\textbf{滚动分位树}\\每 42 天用加权样本重估};
+\node[input] (n) at (22,-8) {\textbf{预调度锚定网络}\\逐小时更新参照价格};
+\node[mixing] (m) at (68,9) {\textbf{同分位数等权融合}\\逐个提前期计算};
+\foreach \id/\y/\name/\out in {A/26/按树的误差校准/滚动树预测,B/9/按融合误差校准/融合预测,C/-8/按网络误差校准/网络预测}{
+  \node[adj] (\id) at (109,\y) {\name};
+  \node[result] (r\id) at (133,\y) {\out};
+  \draw[arrow] (\id.east) -- (r\id.west);
+}
+\draw[arrow] (t.east) -- (A.west) node[pos=.27,above,font=\footnotesize] {$T^\tau_{t,h}$};
+\draw[arrow] (n.east) -- (C.west) node[pos=.27,above,font=\footnotesize] {$N^\tau_{t,h}$};
+\draw[arrow] (68,26) -- (m.north);
+\draw[arrow] (68,-8) -- (m.south);
+\fill[navy] (68,26) circle[radius=.55mm];
+\fill[navy] (68,-8) circle[radius=.55mm];
+\draw[arrow] (m.east) -- (B.west);
+\node[font=\footnotesize,text=teal] at (109,35) {\textbf{独立在线校准}};
+\node[font=\footnotesize,text=navy] at (145,35) {\textbf{未来 24 小时}};
+\end{tikzpicture}

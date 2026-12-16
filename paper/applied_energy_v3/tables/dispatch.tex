@@ -1,0 +1,14 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{同一调度规则下各融合方案相对于滚动树的年化净收益差。预测均经过 LS-ACI 校准。}\label{tab:dispatch}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcrrc@{}}\toprule
+ & \multicolumn{3}{c}{中位数调度（$\lambda=0$）} & \multicolumn{3}{c}{区间调度（$\lambda=0.25$）}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+预测方法 & 净收益 & 差值 & 95\% 置信区间 & 净收益 & 差值 & 95\% 置信区间\\
+\midrule
+滚动树 & 1321.8 & -- & -- & 1266.3 & -- & -- \\
+融合 (DLinear) & 1321.3 & $-0.5$ & $[-45.9,35.7]$ & 1290.0 & $+23.7$ & $[-6.5,54.0]$ \\
+融合 (DualTimesField) & 1309.5 & $-12.3$ & $[-53.4,24.6]$ & 1299.0 & $+32.6$ & $[-28.5,102.3]$ \\
+融合 (PatchTST) & 1322.1 & $+0.3$ & $[-41.4,33.7]$ & 1301.0 & $+34.7$ & $[7.0,66.2]$ \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize 单位为千澳元。差值为融合方案减滚动树，按未舍入值计算。区间由七天分块配对重抽样得到，未作多重比较校正。
+\end{table}

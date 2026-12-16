@@ -1,0 +1,26 @@
+\par\smallskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\captionof{table}{分位评分（AUD/MWh）。2021 年的回溯比较采用一个随机种子（2026），每个地区有 8,737 个预测起点。缺少该年 LEAR 的评分。}\label{tab:dev}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
+预测方法 & 校准 & 2021 & 2022 年下半年 & 2023--2024 \\
+\midrule
+LightGBM & -- & 20.28 & 38.59 & 24.01 \\
+DLinear & -- & 19.36 & 36.57 & 26.11 \\
+PatchTST & -- & 20.90 & 34.38 & 28.27 \\
+TimeXer & -- & 24.05 & 34.16 & 29.30 \\
+滚动 LEAR & CP & -- & 34.38 & 30.05 \\
+\midrule
+DualTimesField & -- & 21.31 & 39.08 & 27.14 \\
+锚定 DLinear & -- & 19.87 & 31.83 & 25.85 \\
+锚定 PatchTST & -- & 20.89 & 32.11 & 25.99 \\
+锚定 DualTimesField & -- & 20.24 & 31.79 & 26.11 \\
+\midrule
+锚定 DLinear & LS-ACI & 19.66 & 30.73 & 25.07 \\
+锚定 PatchTST & LS-ACI & 20.63 & 30.99 & 25.50 \\
+锚定 DualTimesField & LS-ACI & 20.09 & 30.25 & 25.46 \\
+\midrule
+滚动树 & LS-ACI & 19.69 & 29.60 & 23.01 \\
+融合 (DLinear) & LS-ACI & 18.77 & 28.12 & 23.11 \\
+融合 (DualTimesField) & LS-ACI & 18.95 & 27.72 & 23.19 \\
+融合 (PatchTST) & LS-ACI & 19.14 & 28.11 & 23.22 \\
+\bottomrule\end{tabular*}
+\end{minipage}\par\smallskip

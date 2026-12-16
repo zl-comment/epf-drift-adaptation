@@ -1,0 +1,14 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{高价时段各地区的 80\% 区间覆盖率与宽度。四种方案均经 LS-ACI 校准。}\label{tab:high}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{新南威尔士州} & \multicolumn{2}{c}{昆士兰州} & \multicolumn{2}{c}{塔斯马尼亚州} & \multicolumn{4}{c}{地区等权平均}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-11}
+预测方法 & $C_{80}$ & $W_{80}$ & $C_{80}$ & $W_{80}$ & $C_{80}$ & $W_{80}$ & $C_{80}$ & $W_{80}$ & 超上限 & QS\\
+\midrule
+滚动树 & 57.0 & 963.0 & 51.1 & 631.1 & 38.7 & 202.1 & 49.0 & 598.7 & 51.0 & 780.15 \\
+融合 (DLinear) & 58.1 & 596.4 & 62.6 & 615.6 & 51.3 & 233.0 & 57.3 & 481.7 & 42.5 & 788.37 \\
+融合 (DualTimesField) & 57.6 & 629.1 & 58.6 & 505.4 & 49.1 & 208.1 & 55.1 & 447.5 & 44.6 & 795.44 \\
+融合 (PatchTST) & 56.8 & 590.6 & 64.6 & 670.9 & 48.9 & 218.5 & 56.8 & 493.3 & 43.0 & 787.66 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize $C_{80}$ 和实际电价超过区间上限的比例均以百分数表示。$W_{80}$ 和 QS 的单位为 AUD/MWh。高价指实际电价不低于 300 AUD/MWh。
+\end{table}
