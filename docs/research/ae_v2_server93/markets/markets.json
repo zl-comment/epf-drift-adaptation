@@ -1,0 +1,44 @@
+{
+  "source": "https://github.com/jeslago/epftoolbox/tree/47d6e0629f65ebd19d3c12cb5689dbad0c2ea078/forecasts",
+  "files_sha256": {
+    "NP": "683fd04acca5b0593eaf5afeb06b6d9bfae1f9efb8d4ac7555c1182382674849",
+    "PJM": "35c4ce9426dfd43857c8067e86f746c22ad3ab3e45b88a691fbf4cb49b13e998",
+    "DE": "1577f8ae0851fb536e654b69608c94840a9813aa5776d04691dd5ec1a2a3ea13",
+    "FR": "671d65842180fd7fc0f603eca6281f4ddc581983cbfb4991e97e291d5d88ab08",
+    "BE": "112c5e17774151784bb4aa5f031e3633c9d3595b18baae7945fb64878970c28d"
+  },
+  "issue_frequency": "daily",
+  "history_days": 364,
+  "test_days": 364,
+  "cold_start": true,
+  "settings": {
+    "w_loc": 28,
+    "beta_loc": 1.0,
+    "c_loc": 40.0,
+    "s_min": 2.0,
+    "kappa_bounds": [
+      0.65,
+      2.2
+    ],
+    "eta": 0.03,
+    "rho": 0.001
+  },
+  "source_sha256": {
+    "markets.py": "0c46d8aad0f22652bc50c6f85cfa63e9feb88081a93c5ec7793ba7c7a0775d74",
+    "calibration.py": "5ff0524a9fd9680d0afd8f883a211a2b274b8989fa7adebd9e39d9d7918791f4",
+    "online_calibrator.py": "82ee753ecc1f4b0bc59538e4853d4d375c019a7466959ac36715077cba028914"
+  },
+  "python": "3.11.7 (main, Dec 15 2023, 18:12:31) [GCC 11.2.0]",
+  "numpy": "1.26.4",
+  "pandas": "2.0.3",
+  "base": "0313d2022592900bbb1c5d30aaeffe49c0d73f2f",
+  "branch": "research/ae-v2-server93-20261216",
+  "placebo_future_perturbation": "passed",
+  "block_days": [
+    7,
+    14
+  ],
+  "draws": 20000,
+  "seed": 2026,
+  "interval": "paired percentile, pointwise"
+}
