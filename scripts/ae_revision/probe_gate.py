@@ -139,6 +139,7 @@ def main():
         with patch.object(ar, "_forward", run), patch.object(torch.nn.utils, "clip_grad_norm_", guard):
             d._run_single_trial(model_id, trial, *(parts[k] for k in d.dev.ROLES), cfg,
                                 seed=d.SEED, device=a.device, neural_overrides=d.TRAIN)
+
     def diagnose():
         try:
             reproduce()
@@ -157,6 +158,7 @@ def main():
         report["default"] = replay(False)
         report["math_only"] = replay(True)
         print(report["default"], report["math_only"], flush=True)
+
     with patch.object(gate, "_attention_context", lambda device: nullcontext()):
         diagnose()
     d.dev.write_json(a.output, report)
@@ -164,4 +166,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
