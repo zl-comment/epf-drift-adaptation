@@ -76,8 +76,9 @@ def batch(group):
             a = ['--archive',FROZEN]
             tasks = [('pairs','audit_pairs',a+['--repo',REPO]),('storage','storage',a),
                      ('calibration','calibration',a+['--workers',6])]
-        elif group=='trees':
-            tasks = [('trees','tree',['--mode','both','--data-root',DATA/'data',
+        elif group in ('trees','trees_other'):
+            regions = ['NSW1'] if group=='trees' else ['QLD1', 'TAS1']
+            tasks = [(group,'tree',['--mode','both','--regions',*regions,'--data-root',DATA/'data',
                       '--frozen-root',ARCH/'frozen_configs','--fold','2022H2','--blocks',0,
                       '--threads',16,'--workers',1,'--repeats',100])]
         elif group=='lear':
@@ -94,7 +95,7 @@ def batch(group):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('group',choices=('frozen','trees','lear','neural'))
+    parser.add_argument('group',choices=('frozen','trees','trees_other','lear','neural'))
     args=parser.parse_args()
     print('research/ae-v2-server93-20261216', 'base c0dcf9d877dc5790c745ddf18cd75121a8c1484d',
           {p.name:digest(p) for p in sorted(Path(__file__).resolve().parent.glob('*.py'))}, flush=True)
