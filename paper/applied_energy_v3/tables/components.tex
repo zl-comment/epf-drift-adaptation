@@ -1,0 +1,17 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\captionof{table}{三种神经网络在六种价格变换下的未校准分位评分（AUD/MWh）。同一行内各方案使用相同的训练与早停样本。}\label{tab:components}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{均值与标准差} & \multicolumn{4}{c}{近期中位数与四分位距}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+时期 & 网络 & 训练期 & 近期 & 仅缩放 & 加参照项 & 加压缩 & 两者均加\\
+\midrule
+2021 & DLinear & 19.34 & 24.16 & 19.08 & 18.91 & 19.81 & 19.86 \\
+ & PatchTST & 20.91 & 24.82 & 19.80 & 19.84 & 20.67 & 20.57 \\
+ & DualTimesField & 21.29 & 25.87 & 20.49 & 19.89 & 20.14 & 20.18 \\
+\midrule
+2022 年下半年 & DLinear & 36.83 & 31.41 & 31.67 & 30.30 & 31.13 & 32.01 \\
+ & PatchTST & 34.61 & 32.17 & 29.49 & 29.92 & 32.95 & 32.14 \\
+ & DualTimesField & 37.88 & 33.88 & 30.93 & 30.09 & 33.49 & 30.93 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright 近期统计量均取自过去 72 小时。参照项指式~\eqref{eq:anchor} 中预调度价格对参照价格的贡献。加入时 $\gamma=0.35$，去除时 $\gamma=0$，预调度价格始终作为输入。压缩阈值对价格取 6，对其他适用变量取 4.5。
+\end{minipage}\par\smallskip

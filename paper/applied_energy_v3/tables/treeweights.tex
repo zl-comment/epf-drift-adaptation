@@ -1,0 +1,14 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\captionof{table}{2022 年下半年滚动树在相同重估日期、不同训练窗口和样本权重下的表现。评分、误差和宽度以 AUD/MWh 计，覆盖率以百分数计。}\label{tab:treeweights}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+ & & \multicolumn{4}{c}{校准前} & \multicolumn{4}{c}{LS-ACI 校准后}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+窗口 & 样本权重 & QS & MAE & $C_{80}$ & $W_{80}$ & QS & MAE & $C_{80}$ & $W_{80}$\\
+\midrule
+730 天 & 等权 & 33.28 & 54.72 & 62.5 & 121.7 & 30.92 & 52.74 & 75.2 & 156.3 \\
+730 天 & 单指数衰减 & 33.40 & 54.17 & 59.6 & 111.2 & 31.15 & 52.28 & 73.6 & 153.6 \\
+730 天 & 双指数衰减 & 33.40 & 53.34 & 58.6 & 110.4 & 31.32 & 51.67 & 72.9 & 155.3 \\
+180 天 & 双指数衰减 & 33.56 & 53.47 & 58.4 & 112.5 & 32.18 & 52.74 & 73.0 & 157.3 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright 单指数衰减采用 540 天的时间常数。双指数衰减采用式~\eqref{eq:weights} 的 56 天和 540 天两项。各地区先单独计算指标，再对三个地区等权平均。
+\end{minipage}\par\smallskip
