@@ -5,7 +5,7 @@
   adj/.style={input,fill=teal!4,draw=teal!85,minimum height=11mm,minimum width=32mm},
   arrow/.style={-{Stealth[length=1.9mm]},line width=.65pt,draw=navy!80},
   result/.style={anchor=west,text=navy,font=\small,align=left,inner sep=.3mm}]
-\node[input] (t) at (22,26) {\textbf{滚动分位树}\\每 42 天用加权样本重估};
+\node[input] (t) at (22,26) {\textbf{滚动分位树}\\每 42 天用加权样本重训练};
 \node[input] (n) at (22,-8) {\textbf{预调度锚定网络}\\逐小时更新参照价格};
 \node[mixing] (m) at (68,9) {\textbf{同分位数等权融合}\\逐个提前期计算};
 \foreach \id/\y/\name/\out in {A/26/按树的误差校准/滚动树预测,B/9/按融合误差校准/融合预测,C/-8/按网络误差校准/网络预测}{

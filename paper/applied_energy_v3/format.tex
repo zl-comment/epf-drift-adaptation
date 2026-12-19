@@ -22,7 +22,7 @@
 \newcommand{\appref}[1]{\ref{app:#1}}
 \newcommand{\tabref}[1]{表~\ref{tab:#1}}
 \newcommand{\figref}[1]{图~\ref{fig:#1}}
-\DeclareRobustCommand{\artnote}{\space\hyperlink{figurecredit}{（制图说明见文末）}}
+\DeclareRobustCommand{\artnote}{}
 \setlength{\emergencystretch}{2em}
 \setlength{\bibsep}{0.25pt}
 \setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
@@ -41,7 +41,7 @@
 \journal{Applied Energy}
 \newcommand{\startappendices}{%
   \FloatBarrier
-  \Needspace{18\baselineskip}
+  \Needspace{10\baselineskip}
   \appendix
   \renewcommand{\appendixname}{附录}%
   \renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}%
