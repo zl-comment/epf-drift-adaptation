@@ -1,0 +1,15 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\small\setlength{\tabcolsep}{3pt}
+\captionof{table}{分地区与分年份的分位数评分。各地区列覆盖两年，各年份列按预测起点划分并对三个地区等权平均。}\label{tab:regional}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllrrrrr@{}}\toprule
+编号 & 预测方法 & 校准 & NSW1 & QLD1 & TAS1 & 2023 & 2024 \\
+\midrule
+1 & LightGBM & -- & 30.88 & 24.98 & 16.17 & 15.98 & 32.04 \\
+14 & LightGBM & LS-ACI & 30.66 & 25.17 & 16.06 & 15.97 & 31.96 \\
+23 & 滚动 LEAR & CP & 40.92 & 25.67 & 23.55 & 26.74 & 33.36 \\
+24 & 滚动树 & -- & 30.40 & 23.72 & 14.93 & 15.40 & 30.64 \\
+25 & 滚动树 & LS-ACI & 30.59 & 23.57 & 14.88 & 15.33 & 30.69 \\
+28 & 融合 (DualTimesField) & LS-ACI & 30.39 & 24.12 & 15.06 & 15.31 & 31.07 \\
+27 & 融合 (DLinear) & LS-ACI & 30.31 & 23.88 & 15.13 & 15.20 & 31.02 \\
+29 & 融合 (PatchTST) & LS-ACI & 30.47 & 24.11 & 15.06 & 15.29 & 31.15 \\
+\bottomrule\end{tabular*}
+\end{minipage}\par\medskip

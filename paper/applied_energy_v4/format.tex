@@ -1,0 +1,60 @@
+\usepackage[UTF8,heading=false,fontset=fandol]{ctex}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \abstracttitle{摘要}\keywordtitle{关键词}
+  \renewcommand{\refname}{参考文献}
+  \linespread{1.09}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,placeins,array,needspace}
+\usepackage{newtxtext,newtxmath}
+\usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{teal}{HTML}{00645D}
+\definecolor{navy}{HTML}{17344D}
+\AddToHook{begindocument/end}{\hypersetup{linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={},pdftitle={面向储能调度的电价概率预测融合与决策价值评估}}}
+\pdfstringdefDisableCommands{\def\corref#1{}}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\med}{med}
+\DeclareMathOperator{\asinh}{asinh}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\figfile}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\newcommand{\appref}[1]{\ref{app:#1}}
+\newcommand{\tabref}[1]{表~\ref{tab:#1}}
+\newcommand{\figref}[1]{图~\ref{fig:#1}}
+\DeclareRobustCommand{\artnote}{}
+\setlength{\emergencystretch}{2em}
+\setlength{\bibsep}{0.25pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.10}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\bottomfraction}{.88}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.72}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+\raggedbottom
+\journal{Applied Energy}
+\newcommand{\startappendices}{%
+  \FloatBarrier
+  \Needspace{10\baselineskip}
+  \appendix
+  \renewcommand{\appendixname}{附录}%
+  \renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}%
+  \renewcommand{\theequation}{\Alph{section}.\arabic{equation}}%
+  \renewcommand{\thetable}{\Alph{section}.\arabic{table}}%
+  \renewcommand{\thefigure}{\Alph{section}.\arabic{figure}}%
+  \renewcommand{\theHsection}{appendix.\Alph{section}}%
+  \renewcommand{\theHfigure}{appendix.\Alph{section}.\arabic{figure}}%
+  \renewcommand{\theHtable}{appendix.\Alph{section}.\arabic{table}}%
+  \renewcommand{\theHequation}{appendix.\Alph{section}.\arabic{equation}}%
+  \linespread{1.00}
+  \small\renewcommand{\arraystretch}{1.00}}
+\newcommand{\appsection}[2]{%
+  \FloatBarrier
+  \setcounter{table}{0}\setcounter{figure}{0}\setcounter{equation}{0}
+  \section{#2}\label{app:#1}}

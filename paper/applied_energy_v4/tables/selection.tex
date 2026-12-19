@@ -1,0 +1,13 @@
+\par\smallskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\captionof{table}{校准前的历史筛选结果。QS 的单位为 AUD/MWh。末列为两个时期、三个地区、两档区间中覆盖率绝对偏差的最大增幅，单位为百分点。}\label{tab:selection}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{2020} & \multicolumn{2}{c}{2022 年上半年} & 覆盖率\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+模型 & 原模型 QS & 入选方案 QS & 原模型 QS & 入选方案 QS & 偏差增幅\\
+\midrule
+LightGBM（滚动） & 10.97 & 10.87 & 47.25 & 48.91 & 18.34 \\
+DLinear & 15.92 & 10.91 & 51.06 & 40.36 & 3.20 \\
+PatchTST & 12.39 & 10.99 & 45.83 & 38.72 & 3.95 \\
+DualTimesField & 13.32 & 10.96 & 56.31 & 39.59 & 1.38 \\
+\bottomrule\end{tabular*}
+\end{minipage}\par\smallskip

@@ -1,0 +1,17 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\captionof{table}{2023--2024 年按实际电价分组的分位数评分和 80\% 区间覆盖率（\%）。各地区按实际电价 $y$（AUD/MWh）分组计算指标，再对三个地区等权平均。}\label{tab:prices}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{$0\le y<300$} & \multicolumn{2}{c}{$y\ge300$} & \multicolumn{2}{c}{$y<0$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+预测方法 & 校准 & QS & $C_{80}$ & QS & $C_{80}$ & QS & $C_{80}$ \\
+\midrule
+LightGBM & -- & 12.64 & 75.3 & 808.78 & 48.9 & 18.13 & 44.4 \\
+LightGBM & LS-ACI & 12.91 & 80.8 & 792.07 & 55.1 & 17.45 & 56.6 \\
+滚动树 & -- & 12.04 & 71.1 & 803.34 & 40.4 & 13.83 & 54.0 \\
+滚动树 & LS-ACI & 12.47 & 80.0 & 780.15 & 49.0 & 13.25 & 66.1 \\
+锚定 DLinear & LS-ACI & 14.18 & 82.0 & 791.29 & 61.1 & 16.34 & 77.7 \\
+融合 (DualTimesField) & LS-ACI & 12.27 & 81.6 & 795.44 & 55.1 & 13.83 & 77.2 \\
+融合 (PatchTST) & LS-ACI & 12.48 & 81.0 & 787.66 & 56.8 & 13.76 & 74.7 \\
+融合 (DLinear) & LS-ACI & 12.33 & 81.4 & 788.37 & 57.3 & 13.77 & 74.5 \\
+\bottomrule\end{tabular*}
+\end{minipage}\par\smallskip
