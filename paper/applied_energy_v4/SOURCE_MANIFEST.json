@@ -1,0 +1,109 @@
+{
+  "archived_at_utc": "2026-12-19T15:40:57.303204+00:00",
+  "sources": [
+    {
+      "file": "01_Tsinghua_Academic_Writing_Handbook.pdf",
+      "url": "https://learning.tsinghua.edu.cn/__local/3/DC/57/4E8D7A64E66F7C4FBA34AD6B3E4_6ECEDC13_A5580.pdf",
+      "type": "清华写作手册全文",
+      "language": "中文",
+      "pages": 16,
+      "bytes": 677248,
+      "sha256": "42a12fe36912684282533d4888e80dae5e907bed6121ecc032ae38431f0f5fe7",
+      "acquisition": "本次归档此前下载的同一来源原文件"
+    },
+    {
+      "file": "02_The_Craft_of_Research_3rd_2008.pdf",
+      "url": "https://cpb-us-e1.wpmucdn.com/sites.psu.edu/dist/c/4578/files/2017/02/The_Craft_of_Research_Third_Edition_book_-1yd0481.pdf",
+      "type": "英文原书第三版全文",
+      "language": "英文",
+      "pages": 337,
+      "bytes": 7361267,
+      "sha256": "d19c7f814ae14e24295b4e72ded6e73ce5f8c092378007ee4de757914cfdb5e4",
+      "acquisition": "本次归档此前下载的同一来源原文件"
+    },
+    {
+      "file": "03_Wallace_18_Weeks_Workbook_Chapter1_Sample.pdf",
+      "url": "https://drive.google.com/uc?export=download&id=1a6UhfT0tvLWVOFjW5luCjP71WSUl3nqR",
+      "type": "官方配套练习册第一章试读，不是18周原书全文",
+      "language": "英文",
+      "pages": 15,
+      "bytes": 295274,
+      "sha256": "71aeb4b6295ecdda0ae08a6d80aa55228c910ac0b106e42adbe4528882f8b18c",
+      "acquisition": "本次归档此前下载的同一来源原文件"
+    },
+    {
+      "file": "Wallace_Quarterly_24.pdf",
+      "url": "https://www.editing.tw/files/Newsletter24.pdf",
+      "type": "华乐丝官方季刊第24期，连贯写作；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1880579,
+      "sha256": "a9d47cb4230c08abea4b7b66a15a4e1609fc5c7c3b045b82032ebe15d9f08a26",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_21.pdf",
+      "url": "https://www.editing.tw/files/Newsletter21.pdf",
+      "type": "华乐丝官方季刊第21期，论文翻译；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1658623,
+      "sha256": "1fd451e3e2390d89b3b81a63fea9ca273150575c62cc887917447375579c84af",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_17.pdf",
+      "url": "https://www.editing.tw/files/Newsletter17.pdf",
+      "type": "华乐丝官方季刊第17期，标题与讨论；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1872594,
+      "sha256": "092e26a99ad1e901365f9cd993007075f2909e507fdcae4643006ebc56571ea0",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_14.pdf",
+      "url": "https://www.editing.tw/files/Newsletter14.pdf",
+      "type": "华乐丝官方季刊第14期，文献综述；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1721665,
+      "sha256": "076318a604e26b6b2f852a53196818cff45b4aab189c8f7c659a4ef5e90a1697",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_12.pdf",
+      "url": "https://www.editing.tw/files/Newsletter12.pdf",
+      "type": "华乐丝官方季刊第12期，论文时态；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1472567,
+      "sha256": "5fa040198300e4d046b7d91f279b7c1a34eb26f3bbb2943d7dbf645eda1a0ee0",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_10.pdf",
+      "url": "https://www.editing.tw/files/Newsletter10.pdf",
+      "type": "华乐丝官方季刊第10期，图表使用；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 16,
+      "bytes": 5285210,
+      "sha256": "748ffc6d2fbc696a47e3de91a610bb58669ec2399e327a73021249c52b5ce3b3",
+      "acquisition": "本次直接下载"
+    },
+    {
+      "file": "Wallace_Quarterly_11.pdf",
+      "url": "https://www.editing.tw/files/Newsletter11.pdf",
+      "type": "华乐丝官方季刊第11期，论文审阅；独立补充资料",
+      "language": "中文正文及英文例句",
+      "pages": 8,
+      "bytes": 1649319,
+      "sha256": "bfa4092ac50c71efb084bcec7823043d62e37b140522a6377721be8ea15f1b30",
+      "acquisition": "本次直接下载"
+    }
+  ],
+  "not_obtained": [
+    "Steve Wallace 18周原书全文",
+    "上出洋介日文原书或英文版全文"
+  ]
+}
