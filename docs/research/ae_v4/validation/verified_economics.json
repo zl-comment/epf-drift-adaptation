@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "panels": 9,
+    "estimates": 55,
+    "paired_rows": 1920
+  },
+  "verifier": "b9ad3c80e7350f38dd217a17cbc776c2e7048eb77b3f5ed2a35a166815196428"
+}
