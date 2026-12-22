@@ -66,6 +66,19 @@ def verify_sources(out, doc):
         for k,digest in info["files"].items():
             if "/" in k and doc[info["commit"]].get(k)!=digest:
                 raise ValueError((f,k))
+            if "/" not in k:
+                if k.startswith(("route1_","route3_")):
+                    external = out.parents[1]/"ae_v2_20261216_0313d20/archive/frozen_configs"/k
+                elif k=="manifest.json":
+                    external = out.parent/"nyiso"/k
+                elif k.endswith("_group.json"):
+                    external = out/"states"/k
+                elif k=="source.json":
+                    external = out/("dispatch" if f.parent.name=="region" else "nyiso")/k
+                else:
+                    raise ValueError("Unknown dependency "+k)
+                if sha(external)!=digest:
+                    raise ValueError(external)
         for k,digest in info.get("panels",{}).items():
             if sha(f.parent/k)!=digest:
                 raise ValueError(k)
@@ -115,6 +128,17 @@ def validate(root):
         raise ValueError("External grid")
     audit = {"base":BASE,"v4_sha256":original,"runs":stamps,
              "australian_new_fits":18,"new_york_networks":18,"new_york_tree_paths":3}
+    replica = out/"balance_1_uncapped/TAS1_patchtst_uncapped.npz"
+    if replica.exists():
+        a = out/"fits"/replica.name
+        if sha(replica)!=get(replica.with_suffix(".json"))["sha256"]:
+            raise ValueError("Incomplete duplicate")
+        with np.load(a) as official, np.load(replica) as other:
+            diff = np.max(abs(official["quantiles"]-other["quantiles"]))
+            audit["duplicate_max_abs_diff"] = float(diff)
+            audit["duplicate_sha256"] = sha(replica)
+            # Only the original process is included in the estimate.
+            np.testing.assert_array_equal(official["origin_unix"],other["origin_unix"])
     old_cash = get(OLD/"economics/values.json")
     old_scores = get(OLD/"frozen/values.json")
     old_fit = get(OLD/"fitted/values.json")
