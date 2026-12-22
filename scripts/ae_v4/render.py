@@ -118,6 +118,62 @@ def tails():
             writer.writerow(row)
 
 
+
+def factors():
+    v,p=read("fitted")
+    def row(k):
+        a,h,c=[v[k+"__"+g] for g in ("all","actual","cash")]
+        return [f"{a['qs']:.2f}",f"{a['mae']:.2f}",f"{h['c80']:.2f}",f"{h['w80']:.1f}",f"{c['annual']:.2f}"]
+    rows=[]
+    for key,tree in (("fixed","固定树"),("roll","滚动树")):
+        rows.append([tree,"单独使用","--",*row(key)])
+        for n,label in NET.items():
+            for arm,method in [("global","全局"),("both","完整")]:
+                rows.append(["",label if arm=="global" else "",method,*row(n+"_"+arm+"_"+key)])
+        rows.append(r"\midrule")
+    table("crossed","树的更新方式与网络价格表征的交叉对照",
+          ["树模型","网络","表征","QS","MAE","高电价 $C_{80}$","高电价 $W_{80}$","净收益"],rows[:-1],
+          r"所有预测从空历史开始校准。网络与对应分位树等权融合。全局指训练期全局标准化，完整指市场锚定的局部残差表征。实际高电价组覆盖率以百分数表示，QS、MAE 与宽度以 AUD/MWh 计。净收益为 $\lambda=0.25$ 时的年化值（万澳元）。三地等权，随机种子为 2026。")
+    rows=[]
+    for n,label in NET.items():
+        for key,method in (("global","全局标准化"),("plain","仅局部缩放"),("anchor","缩放与参照"),
+                           ("compress","缩放与压缩"),("both","完整表征")):
+            pre=n+"_"+key
+            rows.append([label if key=="global" else "",method,f"{v[pre+'_net__all']['qs']:.2f}",
+                         *row(pre+"_roll")])
+        rows.append(r"\midrule")
+    table("factors","2023--2024 年局部价格变换对网络及其与滚动分位树融合结果的影响",
+          ["网络","变换","网络 QS","融合 QS","MAE","高电价 $C_{80}$","高电价 $W_{80}$","净收益"],rows[:-1],
+          r"网络 QS 取未经校准的单网络预测，其余指标均取等权融合后从空历史校准的预测。除指定的变换外，沿用各自冻结参数。量纲与\tabref{crossed} 一致。改变参照系数时保留预调度输入。压缩同时涉及电价和指定的连续协变量。")
+    rows=[]
+    for n,label in NET.items():
+        for j,(a,b,effect) in enumerate((("both_roll","global_roll","完整表征减全局标准化"),
+                                       ("both_roll","both_fixed","滚动树减固定树"),
+                                       ("both_roll",None,"交互差值"))):
+            x=n+"_"+a+"__"
+            y=n+"_"+b+"__" if b else None
+            rowx=[label if not j else "",effect]
+            for g,m in [("all","qs"),("actual","c80"),("cash","annual")]:
+                d,h=ci(p["7",x+g,y+g if y else "interaction",m])
+                rowx.append(d+" "+h)
+            rows.append(rowx)
+        rows.append(r"\midrule")
+    table("interaction","交叉对照中预测与收益的配对差值",["网络","比较","总体 QS","高电价覆盖率","净收益"],rows[:-1],
+          r"首行固定滚动树，次行固定完整表征。交互差值为完整表征下滚动树相对固定树的差值减去全局标准化下的相应差值。每个单元格给出估计值及七天分块逐项 95\% 区间。三列单位依次为 AUD/MWh、百分点和万澳元。")
+
+
+def period():
+    v,p=read("q1")
+    rows=[]
+    for n,label in {"tree":"校准滚动树",**NET}.items():
+        a=v[n]
+        rows.append([label]+[f"{a[k]:.2f}" for k in ("qs","mae","p90","p95","coverage","high_cov","high_width","daily")])
+    table("periodcheck",r"2025 年第一季度的跨期检验。三种融合均沿用原树权重 0.50。",
+          ["预测方法","QS","MAE","$L_{0.90}$","$L_{0.95}$","$C_{80}$","高电价 $C_{80}$","高电价 $W_{80}$","日均净收益"],
+          rows,r"每区 2,137 个预测起点，使用种子 2026。覆盖率以百分数表示，收益以澳元计，其余指标以 AUD/MWh 计。网络名称代表相应融合。储能结果基于 90 个零时起点，$\lambda=0.25$，电池为 10 MW / 20 MWh。")
+
+
 if __name__ == "__main__":
     money()
     tails()
+    period()

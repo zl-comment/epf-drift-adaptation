@@ -1,0 +1,12 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{2025 年第一季度的跨期检验。三种融合均沿用原树权重 0.50。}\label{tab:periodcheck}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+预测方法 & QS & MAE & $L_{0.90}$ & $L_{0.95}$ & $C_{80}$ & 高电价 $C_{80}$ & 高电价 $W_{80}$ & 日均净收益 \\
+\midrule
+校准滚动树 & 18.11 & 28.67 & 12.06 & 9.29 & 78.68 & 23.53 & 784.98 & 2062.92 \\
+DLinear & 18.38 & 28.89 & 12.06 & 9.60 & 79.71 & 29.17 & 515.96 & 2401.05 \\
+DualTimesField & 18.40 & 29.01 & 11.83 & 9.57 & 80.22 & 24.61 & 454.56 & 2124.94 \\
+PatchTST & 18.16 & 28.85 & 11.86 & 9.25 & 79.40 & 29.81 & 611.89 & 2295.93 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize 每区 2,137 个预测起点，使用种子 2026。覆盖率以百分数表示，收益以澳元计，其余指标以 AUD/MWh 计。网络名称代表相应融合。储能结果基于 90 个零时起点，$\lambda=0.25$，电池为 10 MW / 20 MWh。
+\end{table}
