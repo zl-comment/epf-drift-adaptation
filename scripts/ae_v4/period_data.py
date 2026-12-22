@@ -22,7 +22,9 @@ def fetch(job):
     path=pd._cache_path(CACHE,key,yr,mo)
     for i in range(3):
         try:
-            url=pd._archive_url(yr,mo,key,None) if key in ALL else pa._discover_archive(yr,mo,key)
+            # Substring matching DISPATCHREGIONSUM also returns PREDISPATCHREGIONSUM.
+            lookup = "%23"+key+"%23" if key=="DISPATCHREGIONSUM" else key
+            url=pd._archive_url(yr,mo,key,None) if key in ALL else pa._discover_archive(yr,mo,lookup)
             if not path.exists():
                 tmp=path.with_suffix(".part")
                 with urlopen(Request(url,headers={"User-Agent":"epf-research/1.0"}),timeout=150) as r,tmp.open("wb") as f:
