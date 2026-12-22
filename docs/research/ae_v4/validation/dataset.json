@@ -1,0 +1,15 @@
+{
+  "data/aemo_nem/qld1_hourly.csv": "f3612435a9b27277d7964fb485f2dc759642b4459dacf09fe92d55171bfd8901",
+  "data/aemo_nem/tas1_hourly.csv": "f4623de45693878e24e1f3457f482de0050f409a15af2e82638e22259acd7ab8",
+  "data/aemo_nem/nsw1_hourly.csv": "8d2a4e811979eddb2e62c6dde2c3d43b684b28d0a117c8e26f0cf8637ecd8e92",
+  "data/aemo_exogenous/tas1_predispatch.npz": "54cfd6d9f6bbd6eaf79fdddf67d1b1da909022928e4ce1e9bb00719aa9db2977",
+  "data/aemo_exogenous/qld1_pdpasa.npz": "ed579fb62d37a869a0d8346d314a7531b911f081c1a8af34f8b81e028719f852",
+  "data/aemo_exogenous/nsw1_predispatch_interconnector.npz": "06f928be34af6c13f3a011b3cc47186aadad69d330ebce529a9c0f7927e8d5ea",
+  "data/aemo_exogenous/nsw1_pdpasa.npz": "62b0cf09abe3f028dc4ddbc3df5748fc2a50ddbae6b5e7d86c7e3f735247687b",
+  "data/aemo_exogenous/tas1_pdpasa.npz": "d8a18de89ef3d3bcf48a453f5ad9fbfe984f503d9f37ca6e850fe4d7eef22973",
+  "data/aemo_exogenous/nsw1_predispatch.npz": "1d20091648df707e07a0c79b4c42e2083a2e353bf5a1be4a19876e0224ab70b3",
+  "data/aemo_exogenous/qld1_predispatch_interconnector.npz": "7f70f7f049145ad21067e162dbd0db2ccd6dd54d894109fb47bd82749c10df7f",
+  "data/aemo_exogenous/tas1_predispatch_interconnector.npz": "3768597d15badb60c9c545e8c74413b0f9a553df0e22ffdce6243f14f703f854",
+  "data/aemo_exogenous/qld1_predispatch.npz": "84b3c4c718bc32648bd6af2abf71694506b4319f61218eaf65bbad6ee752633f",
+  "data/aemo_exogenous/raw_gas/dwgm_prices.csv": "b8efbedee411c6727582edfdb5b839c53841c3e09beddd88d2ef94bff5a30ca1"
+}

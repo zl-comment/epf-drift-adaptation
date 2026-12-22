@@ -1,0 +1,140 @@
+{
+  "nsw1_predispatch.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "predispatch_rrp",
+      "predispatch_total_demand_mw",
+      "predispatch_available_generation_mw",
+      "predispatch_net_interchange_mw",
+      "predispatch_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "nsw1_predispatch_interconnector.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "ic_net_import_mw",
+      "ic_import_room_mw",
+      "ic_export_room_mw",
+      "ic_main_import_room_mw",
+      "ic_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "nsw1_pdpasa.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "max_spare_capacity_mw",
+      "demand10_mw",
+      "demand50_mw",
+      "demand90_mw",
+      "uigf_mw",
+      "available_capacity_mw",
+      "source_run_unix",
+      "source_stpasa_run_unix",
+      "source_last_changed_unix"
+    ]
+  },
+  "qld1_predispatch.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "predispatch_rrp",
+      "predispatch_total_demand_mw",
+      "predispatch_available_generation_mw",
+      "predispatch_net_interchange_mw",
+      "predispatch_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "qld1_predispatch_interconnector.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "ic_net_import_mw",
+      "ic_import_room_mw",
+      "ic_export_room_mw",
+      "ic_main_import_room_mw",
+      "ic_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "qld1_pdpasa.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "max_spare_capacity_mw",
+      "demand10_mw",
+      "demand50_mw",
+      "demand90_mw",
+      "uigf_mw",
+      "available_capacity_mw",
+      "source_run_unix",
+      "source_stpasa_run_unix",
+      "source_last_changed_unix"
+    ]
+  },
+  "tas1_predispatch.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "predispatch_rrp",
+      "predispatch_total_demand_mw",
+      "predispatch_available_generation_mw",
+      "predispatch_net_interchange_mw",
+      "predispatch_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "tas1_predispatch_interconnector.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "ic_net_import_mw",
+      "ic_import_room_mw",
+      "ic_export_room_mw",
+      "ic_main_import_room_mw",
+      "ic_covered",
+      "source_run_unix",
+      "source_last_changed_unix",
+      "source_run_seqno"
+    ]
+  },
+  "tas1_pdpasa.npz": {
+    "n_overlap": 672,
+    "n_new": 2160,
+    "keys": [
+      "forecast_origin_unix",
+      "max_spare_capacity_mw",
+      "demand10_mw",
+      "demand50_mw",
+      "demand90_mw",
+      "uigf_mw",
+      "available_capacity_mw",
+      "source_run_unix",
+      "source_stpasa_run_unix",
+      "source_last_changed_unix"
+    ]
+  }
+}

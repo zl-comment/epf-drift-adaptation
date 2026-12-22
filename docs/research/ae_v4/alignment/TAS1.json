@@ -1,0 +1,23 @@
+{
+  "train": {
+    "n": 61273,
+    "first": 1420293600,
+    "last": 1640955600,
+    "sample_hash": "227cf05a65e22fccb3aff6f47e76a0fb20d44011cef32806ad9478cc5712b39c",
+    "input_hash": "6a5a6aa77594cd364e8e9f04e5e93ab95be0c35514c9a10ab68cf7a9b5c9f073"
+  },
+  "early_stop": {
+    "n": 4321,
+    "first": 1640959200,
+    "last": 1656594000,
+    "sample_hash": "853702e13bb2bffad74807006419fabdb7dd509d0dca3dd3aa0ec76307daee05",
+    "input_hash": "c061861866f646342ffa57c947cb303982faaf9ae6e37c30fb8325d69bbf0ab7"
+  },
+  "eval": {
+    "n": 17521,
+    "first": 1672495200,
+    "last": 1735650000,
+    "sample_hash": "8554c4d0f70dd4a1be698e12651bce2e89fcf0331ce98d8eb362e10577c43575",
+    "input_hash": "f959df05bec90f52afb247f8a2d35807ddfc68fa57c4a88f581a9548712013c8"
+  }
+}
