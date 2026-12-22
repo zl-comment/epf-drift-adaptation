@@ -7,6 +7,7 @@ from scripts.ae_v5.common import OUT, ca, provenance, dump
 
 if __name__ == "__main__":
     gpu = int(sys.argv[1])
+    extra = sys.argv[2:] == ["uncapped"]
     if gpu not in (0,1):
         raise ValueError(gpu)
     region = ("QLD1","TAS1")[gpu]
@@ -15,11 +16,12 @@ if __name__ == "__main__":
     if tag!=provenance(fit.__file__)["fingerprint"]:
         raise ValueError("Mismatched training implementation")
     dest = fit.FITS
-    fit.FITS = OUT/f"balance_{gpu}"
+    fit.FITS = OUT/(f"balance_{gpu}" + ("_uncapped" if extra else ""))
     fit.FITS.mkdir(exist_ok=True)
     dump(fit.FITS/"source.json",provenance(__file__,fit.__file__))
-    for model in ("dlinear","patchtst"):
-        job = (region,model,"noprice")
+    jobs = ([("TAS1","patchtst","uncapped")] if extra else
+            [(region,model,"noprice") for model in ("dlinear","patchtst")])
+    for job in jobs:
         name = "_".join(job)
         def started():
             return any(line.startswith("start") and line.endswith(" ".join(job))
