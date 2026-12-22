@@ -1,0 +1,14 @@
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\captionof{table}{每日零时 731 组预测子集的预测指标与储能放电行为（均经 LS-ACI 校准，三地三随机种子等权平均）。高电价指实际电价不低于 300 AUD/MWh。}\label{tab:midnight}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{全部时段} & \multicolumn{3}{c}{高电价时段} & \multicolumn{3}{c}{放电量（MWh/日）}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+预测方法 & QS & MAE & $C_{80}$ & 超上限 & $W_{80}$ & $\lambda=0$ & $\lambda=0.25$ & 高电价（$0.25$） \\
+\midrule
+滚动树 & 22.89 & 33.91 & 48.2 & 51.8 & 559.9 & 27.17 & 20.11 & 1.558 \\
+融合 (DLinear) & 22.95 & 34.26 & 58.1 & 41.8 & 478.7 & 27.18 & 20.46 & 1.600 \\
+融合 (DualTimesField) & 23.06 & 34.68 & 55.2 & 44.6 & 441.4 & 28.72 & 20.94 & 1.610 \\
+融合 (PatchTST) & 23.08 & 34.72 & 57.0 & 42.8 & 486.4 & 27.36 & 20.77 & 1.589 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright $C_{80}$ 与超上限比例以百分数表示，QS、MAE 与 $W_{80}$ 单位为 AUD/MWh。末列为 $\lambda=0.25$ 时实际高电价时段内的日均放电量。分地区零时高电价 $C_{80}/W_{80}$：滚动树在新南威尔士、昆士兰与塔斯马尼亚依次为 58.0\%/891.9、51.1\%/579.8 与 35.6\%/208.1；三种融合依次为 57.1\%--58.8\%/569.6--608.1、60.5\%--64.5\%/501.5--665.4 与 47.1\%--52.5\%/214.5--245.4。
+\end{minipage}\par\medskip

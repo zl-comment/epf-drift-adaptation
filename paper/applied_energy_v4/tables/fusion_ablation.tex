@@ -1,0 +1,11 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{2023--2024 年 DualTimesField 原始网络与局部变换网络分别与滚动分位树融合的对照。三种方案的 LS-ACI 校准器均在 2023 年 1 月 1 日从空误差记录开始更新，按三地三随机种子等权平均。}\label{tab:fusionablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+预测方案 & 总体 QS & 总体 MAE & 高电价 $C_{80}$ & 高电价超上限 & 高电价 $W_{80}$ \\
+\midrule
+滚动分位树（基准） & 23.01 & 34.51 & 48.95 & 51.05 & 598.6 \\
+滚动分位树 + 原始 DualTimesField & 23.62 & 37.21 & 57.60 & 42.38 & 674.9 \\
+滚动分位树 + 锚定 DualTimesField & 23.20 & 35.17 & 55.11 & 44.63 & 447.4 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize 覆盖率与超上限比例以百分数表示，QS、MAE 与 $W_{80}$ 的单位为 AUD/MWh。归档预测中仅 DualTimesField 含未变换原始网络的逐次预测，DLinear 与 PatchTST 的对应融合消融尚待补测。
+\end{table}

@@ -1,25 +1,29 @@
 \begin{tikzpicture}[x=1mm,y=1mm,
-  input/.style={draw=navy!65,fill=navy!3,align=center,inner sep=1.1mm,
-      rounded corners=1mm,font=\small,text=navy,minimum width=43mm,minimum height=14mm},
-  mixing/.style={input,fill=orange!6,draw=orange!75!black,minimum width=33mm},
-  adj/.style={input,fill=teal!4,draw=teal!85,minimum height=11mm,minimum width=32mm},
-  arrow/.style={-{Stealth[length=1.9mm]},line width=.65pt,draw=navy!80},
+  branch/.style={draw=navy!65,fill=navy!3,align=center,inner sep=1.2mm,
+    rounded corners=1mm,font=\small,text=navy,minimum width=45mm,minimum height=19mm},
+  mixing/.style={branch,fill=orange!6,draw=orange!75!black,minimum width=33mm,minimum height=17mm},
+  adjust/.style={branch,fill=teal!4,draw=teal!85,minimum width=36mm,minimum height=17mm},
+  control/.style={branch,draw=gray!65,fill=gray!3,text=gray!80!black,minimum width=36mm,minimum height=12mm,font=\footnotesize},
+  arrow/.style={-{Stealth[length=1.9mm]},line width=.8pt,draw=navy!85},
+  comparison/.style={-{Stealth[length=1.7mm]},line width=.55pt,dashed,draw=gray!75},
   result/.style={anchor=west,text=navy,font=\small,align=left,inner sep=.3mm}]
-\node[input] (t) at (22,26) {\textbf{滚动分位树}\\每 42 天用加权样本重训练};
-\node[input] (n) at (22,-8) {\textbf{预调度锚定网络}\\逐小时更新参照价格};
-\node[mixing] (m) at (68,9) {\textbf{同分位数等权融合}\\逐个提前期计算};
-\foreach \id/\y/\name/\out in {A/26/按树的误差校准/滚动树预测,B/9/按融合误差校准/融合预测,C/-8/按网络误差校准/网络预测}{
-  \node[adj] (\id) at (109,\y) {\name};
-  \node[result] (r\id) at (133,\y) {\out};
-  \draw[arrow] (\id.east) -- (r\id.west);
-}
-\draw[arrow] (t.east) -- (A.west) node[pos=.27,above,font=\footnotesize] {$T^\tau_{t,h}$};
-\draw[arrow] (n.east) -- (C.west) node[pos=.27,above,font=\footnotesize] {$N^\tau_{t,h}$};
-\draw[arrow] (68,26) -- (m.north);
-\draw[arrow] (68,-8) -- (m.south);
-\fill[navy] (68,26) circle[radius=.55mm];
-\fill[navy] (68,-8) circle[radius=.55mm];
-\draw[arrow] (m.east) -- (B.west);
-\node[font=\footnotesize,text=teal] at (109,35) {\textbf{独立在线校准}};
-\node[font=\footnotesize,text=navy] at (145,35) {\textbf{未来 24 小时}};
+\node[branch] (t) at (23,23) {\textbf{参数适应：滚动分位树}\\利用新增样本\\重估价格预测关系};
+\node[branch] (n) at (23,-23) {\textbf{表征适应：锚定网络}\\市场锚定的局部残差\\固定参数，更新参照与尺度};
+\node[mixing] (m) at (69,0) {\textbf{同分位数融合}\\连接两条适应路径};
+\node[adjust] (b) at (115,0) {\textbf{位置与尾部校准}\\依据融合自身的误差\\分别调整中心与端点};
+\node[control] (a) at (115,23) {按树的误差校准};
+\node[control] (c) at (115,-23) {按网络误差校准};
+\node[result] (ra) at (140,23) {滚动树对照};
+\node[result] (rc) at (140,-23) {网络对照};
+\node[result] (rb) at (140,0) {\textbf{最终分位数}\\用于储能调度};
+\draw[arrow] (t.east) -- (69,23) node[pos=.45,above,font=\footnotesize] {$T^\tau_{t,h}$} -- (m.north);
+\draw[arrow] (n.east) -- (69,-23) node[pos=.45,below,font=\footnotesize] {$N^\tau_{t,h}$} -- (m.south);
+\draw[comparison] (69,23) -- (a.west);
+\draw[comparison] (69,-23) -- (c.west);
+\draw[comparison] (a.east) -- (ra.west);
+\draw[comparison] (c.east) -- (rc.west);
+\fill[navy] (69,23) circle[radius=.55mm];
+\fill[navy] (69,-23) circle[radius=.55mm];
+\draw[arrow] (m.east) -- (b.west);
+\draw[arrow] (b.east) -- (rb.west);
 \end{tikzpicture}
