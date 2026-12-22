@@ -7,10 +7,10 @@
   arrow/.style={-{Stealth[length=1.9mm]},line width=.8pt,draw=navy!85},
   comparison/.style={-{Stealth[length=1.7mm]},line width=.55pt,dashed,draw=gray!75},
   result/.style={anchor=west,text=navy,font=\small,align=left,inner sep=.3mm}]
-\node[branch] (t) at (23,23) {\textbf{参数适应：滚动分位树}\\利用新增样本\\重估价格预测关系};
-\node[branch] (n) at (23,-23) {\textbf{表征适应：锚定网络}\\市场锚定的局部残差\\固定参数，更新参照与尺度};
-\node[mixing] (m) at (69,0) {\textbf{同分位数融合}\\连接两条适应路径};
-\node[adjust] (b) at (115,0) {\textbf{位置与尾部校准}\\依据融合自身的误差\\分别调整中心与端点};
+\node[branch] (t) at (23,23) {\textbf{滚动分位树}\\每 42 天利用新增样本\\重估价格预测关系};
+\node[branch] (n) at (23,-23) {\textbf{锚定网络}\\固定参数，逐时更新参照\\预测局部标准化残差};
+\node[mixing] (m) at (69,0) {\textbf{同水平分位数融合}\\$\omega T^\tau_{t,h}+(1-\omega)N^\tau_{t,h}$};
+\node[adjust] (b) at (115,0) {\textbf{位置与尾部校准}\\按提前期修正中心\\按两端越界率调整距离};
 \node[control] (a) at (115,23) {按树的误差校准};
 \node[control] (c) at (115,-23) {按网络误差校准};
 \node[result] (ra) at (140,23) {滚动树对照};
