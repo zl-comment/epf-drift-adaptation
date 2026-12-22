@@ -1,15 +1,26 @@
-# Applied Energy v4 中文稿
+# Applied Energy 中文 v4
 
-以 v3 提交 `2e98d31df427227aeae045f1abfa96ddac287763` 为基础修订，并在首轮 v4 提交 `705b5c3` 上依据新增原文继续完善。仅更新中文叙述与内容安排，v3 保持不变。
+当前稿件《面向储能调度的市场锚定与双路径自适应电价概率预测》在中文 v4 存档 `f10572d` 上修订。v3 和已有批注稿保持原样。2023–2024 年主测试预测与模型选择规则沿用原存档。
 
-- `main_zh.pdf` 是按批注修订后的阅读稿，`main_zh.tex` 是编译入口。
-- `main_zh_批注原稿.pdf` 保留本轮修改前的全部 PDF 批注，供对照。
-- `Applied_Energy_v4_zh.zip` 包含 LaTeX 源文件、参考文献、图表及结果绘图代码和输入汇总，可独立解压编译。
-- `WRITING_GUIDE.md` 是本轮写作指导；与 `/Volumes/AI_WORKSPACE/paper指导/paper写作指导.md` 内容一致。
-- `REVISION.md` 说明 v3 审阅结果、v4 调整及证据边界；与外置硬盘根目录的对应文件一致。
-- `SOURCES.md` 和 `SOURCE_MANIFEST.json` 提供原文下载清单、链接及校验值。10份原文PDF保存于 `/Volumes/AI_WORKSPACE/paper指导/原文/`，不含于论文源码包。
-- 作者、单位、资助和确认项沿用待填状态。
+## 阅读与编译
 
-编译需要 XeLaTeX 与 latexmk。运行 `latexmk -xelatex -halt-on-error -interaction=nonstopmode main_zh.tex`。
+- `main_zh.pdf` 是当前阅读稿。`main_zh.tex` 是编译入口。
+- `Applied_Energy_v4_zh.zip` 含可独立编译的 LaTeX 源文件、文献、图表和主要结果图的绘图代码与汇总输入。解压后在包含入口文件的目录编译。
+- `authors.tex` 中的作者、单位、通讯信息、资助及确认项由作者填写。批注 PDF 保留在本地，不进入源码包。
+- `REVISION.md` 记录 v3 到早期 v4 的编辑过程，其中的题目、页数和未决问题对应当时的稿件。`WRITING_GUIDE.md`、`SOURCES.md` 和 `SOURCE_MANIFEST.json` 是写作参考与历史来源清单。
 
-重绘核心结果图时运行 `python3 figures/generate_results.py`。图像及调度表直接读取 `figures/data` 的冻结汇总，不重新运行实验。
+使用含 XeLaTeX、BibTeX、elsarticle、Fandol 中文字体、newtx 和 PGFPlots 的 TeX 发行版。
+
+```sh
+latexmk -xelatex -halt-on-error -interaction=nonstopmode main_zh.tex
+```
+
+## 结果与复核
+
+正文第 5.2 节分别按实际和预调度电价确定高电价时段。第 5.3 节依次检验局部价格变换、分位树更新和误差反馈。第 5.4 节比较不同预测与调度规则的收益和风险。第 5.5 节区分澳大利亚的完整方法跨期检验与其他五个市场的局部变换检验。
+
+主测试使用三个种子和 2022 年下半年累积的校准误差。新拟合的表征与树模型交叉对照采用单个种子，从空误差记录开始。2025 年第一季度在同一批地区按原配置进行跨期检验，收益按日均值报告。各组结果的初始化条件不同。
+
+- 重绘正文图 2、图 3 可运行 `python3 figures/generate_results.py`，需要 Matplotlib 和中文字体。图 1、附录中的权重和提前期图由 LaTeX 直接绘制。
+- [本轮验证说明](../../docs/research/ae_v4/README.md)与[计算程序](../../scripts/ae_v4/)在仓库内另存。仓库根目录运行 `python3 scripts/ae_v4/render.py` 可由归档汇总生成本轮新增表格及绘图用 CSV。
+- 源码包可在没有训练数据或模型权重的情况下生成论文。复现实验所需的逐次预测和早期市场数据受访问权限限制。

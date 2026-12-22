@@ -133,7 +133,7 @@ def factors():
         rows.append(r"\midrule")
     table("crossed","2023--2024 年分位树更新方式与网络价格表征的交叉对照",
           ["树模型","网络","表征","QS","MAE","高电价 $C_{80}$","高电价 $W_{80}$","净收益"],rows[:-1],
-          r"各组均从空误差记录开始校准。含网络的方案先将网络与对应分位树等权融合，再实施 LS-ACI。全局指训练期全局标准化，完整指市场锚定的局部残差表征。实际高电价组覆盖率以百分数表示，QS、MAE 与宽度以 AUD/MWh 计。净收益为 $\lambda=0.25$ 时的年化值（万澳元）。三地等权，随机种子为 2026。")
+          r"各组均从空误差记录开始校准。含网络的方案先将网络与对应分位树等权融合，再实施 LS-ACI。全局指训练期全局标准化，完整指市场锚定的局部残差表征。实际高电价组覆盖率以百分数表示，QS、MAE 与宽度以 AUD/MWh 计。净收益为 $\lambda=0.25$ 时的年化值（万澳元）。三地等权，随机种子为 2026。文中差值均由未舍入值计算。")
     rows=[]
     for n,label in NET.items():
         for key,method in (("global","全局标准化"),("plain","仅局部缩放"),("anchor","缩放与参照"),
@@ -155,7 +155,7 @@ def factors():
             y=n+"_"+b+"__" if b else None
             rowx=[label if not j else "",effect]
             for g,m in [("all","qs"),("actual","c80"),("cash","annual")]:
-                d,h=ci(p["7",x+g,y+g if y else "interaction",m])
+                d,h=ci(p["7",x+g,y+g if y else "interaction",m], 3 if m=="qs" else 2)
                 rowx.append(d+" "+h)
             rows.append(rowx)
         rows.append(r"\midrule")
