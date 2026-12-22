@@ -1,0 +1,22 @@
+\usepackage[UTF8,heading=false,fontset=fandol]{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{xcolor,needspace,etoolbox}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{teal}{HTML}{00645D}
+\definecolor{navy}{HTML}{17344D}
+\renewcommand{\refname}{参考文献}
+\linespread{1.09}
+\setlength{\emergencystretch}{2em}
+\setlength{\bibsep}{1pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+% 两节工作稿省去空作者栏的留白与空摘要上方的横线。
+\patchcmd{\MaketitleBox}{\vskip36pt}{\vskip2pt}{}{}
+\patchcmd{\MaketitleBox}{\hrule\vskip12pt}{}{}{}
+\makeatother
+\raggedbottom
+\journal{Applied Energy}
+\AddToHook{begindocument/end}{\hypersetup{linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={},pdftitle={\papertitle}}}

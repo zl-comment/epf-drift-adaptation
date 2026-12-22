@@ -1,0 +1,17 @@
+% 中文稿 V5。用 latexmk -xelatex main_zh.tex 编译。
+\documentclass[3p,11pt,number,sort&compress]{elsarticle}
+\newcommand{\papertitle}{基于有界市场参照的电价分位数预测及其储能调度价值}
+\input{format}
+\begin{document}
+\begin{frontmatter}
+\title{\papertitle}
+\end{frontmatter}
+\input{zh/introduction}
+\input{zh/related}
+\begingroup
+\linespread{1.0}\small
+\interlinepenalty=10000
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\endgroup
+\end{document}
