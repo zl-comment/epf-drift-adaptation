@@ -1,0 +1,27 @@
+{
+  "train_scale_q75": 22.802075708291103,
+  "train_move_q75": 10.984999423861154,
+  "floor": 10.0,
+  "ceiling": 89.0289101334836,
+  "source": "5a49119940cb66a23d76577dd44f52ceecdc3dbc631f26d8831db6dcb77721a7",
+  "origin_counts": {
+    "all": 17521,
+    "wide": 14987,
+    "narrow": 2534,
+    "shift": 9571,
+    "stable": 7950,
+    "wide_shift": 8883,
+    "wide_stable": 6104,
+    "narrow_shift": 688,
+    "narrow_stable": 1846
+  },
+  "pair_counts": {
+    "excess": 9309,
+    "inside": 384915,
+    "bad_price": 7661,
+    "actual": 7368,
+    "prior": 15645,
+    "false_alarm": 10678,
+    "valid": 394224
+  }
+}

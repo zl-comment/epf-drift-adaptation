@@ -1,0 +1,63 @@
+{
+  "base": "87849055cd108f7f077b8e4cd348940c84cad02e",
+  "v4_sha256": "c75bc31fba4fef67c6cbc130113960b2281e7b895d94159aabaea56f7b74dd28",
+  "runs": {
+    "fit_source.json": [
+      "d8db9ec24b9c5ce72efaa5f86d9f06d7d3f34767",
+      "28bfb89930d647f2c89a4acba7c5e491500c92b7d224b927ce5e72dcc55a6076"
+    ],
+    "dispatch/source.json": [
+      "250a565c467ac9c9bef1d304f94c6760adaf734d",
+      "cd414f03a9a39f700121f6ed27e3082b298c3782cc52b0205e3f038e33c1a8e1"
+    ],
+    "feedback/source.json": [
+      "023aeda8bcbb3b8d19232639b3a95564164929ab",
+      "80626d235966efa744171ee6793f47b4feb412b502130bf4dea7274df7ab7c86"
+    ],
+    "states/source.json": [
+      "395d4dc8c7bf67a01101944494d6eefe33431f10",
+      "c87d98ab7e9590c300fb535dcba69825704bf03b5e2c4517d99be8d788f31aed"
+    ],
+    "region/source.json": [
+      "e85a42109e91bf2369d9b51c9a05c87d35e92869",
+      "4aab8fd929e47820889aea9538e6c00b1c22942e281880947da2489a88bca1fb"
+    ],
+    "nyiso/source.json": [
+      "217d05e30e3a9a8a6c3bd2e051ae15a4d2fe2437",
+      "a20d5e0a28e8ba2dced248f20d74f4657ea50fc26076ecc014af24147a075710"
+    ],
+    "anchor/source.json": [
+      "037507f4c8e563462c89003dc00a494666d10795",
+      "4e0cce9025c200b763044fd33678cfd51745f5383845f3ded5a7ddbeb5c3a527"
+    ],
+    "nyiso/spread_source.json": [
+      "6099a7f5e523131f5de224d3fb7f616457d0156f",
+      "3a43e4c9000e34487d00cca530411325429ddde2d2ce3cc4655a0ec3023f4955"
+    ],
+    "balance_0/source.json": [
+      "7597c99440df7210bc3970bdb8d2f49246d2d370",
+      "f2ba22e7f0682698d3110d8a89c3c08a368b8e97da996d493733c85c7a71b1c7"
+    ],
+    "balance_1/source.json": [
+      "7597c99440df7210bc3970bdb8d2f49246d2d370",
+      "f2ba22e7f0682698d3110d8a89c3c08a368b8e97da996d493733c85c7a71b1c7"
+    ],
+    "balance_1_uncapped/source.json": [
+      "3f001b6b06e3f0f34771a75914b5599df8ac52e3",
+      "d9fa9868ad8ee74c01924c06c53122225b6fc33fa1a85e64616bc72e4b49c985"
+    ]
+  },
+  "australian_new_fits": 18,
+  "new_york_networks": 18,
+  "new_york_tree_paths": 3,
+  "duplicate_max_abs_diff": 0.0,
+  "duplicate_sha256": "a1bf103b7ce410ee88c37854103380a20366db9bd55ec03cb3b76ea9a2a31445",
+  "checks": [
+    "frozen 731-day operating cash and all component identities",
+    "three-seed cold calibration and predispatch prior-group levels and 7/14 day intervals",
+    "matched seed 2026 bounded and input-compressed baselines",
+    "regional calendar-day risk counts",
+    "NYISO archives, model hashes, rolling maturity, 364-day evaluation",
+    "source digests vs git, intermediate panel digests, V4 untouched"
+  ]
+}
