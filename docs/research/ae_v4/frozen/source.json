@@ -1,0 +1,50 @@
+{
+  "base_commit": "33fcfa4f350695361ddc7e9ac72d202afba2dd98",
+  "protocol_branch": "research/ae-v4-validation-20261222",
+  "checkout_commit": null,
+  "checkout_branch": null,
+  "sources_sha256": {
+    "forecasting/drift_adaptation/online_calibrator.py": "82ee753ecc1f4b0bc59538e4853d4d375c019a7466959ac36715077cba028914",
+    "scripts/ae_revision/calibration.py": "5ff0524a9fd9680d0afd8f883a211a2b274b8989fa7adebd9e39d9d7918791f4",
+    "scripts/ae_revision/storage.py": "68c5f0b8470a93b9b6b70f1d0a5a61d2b0a4296043366a3a338f10728b98509a",
+    "scripts/ae_v4/extend.py": "00ac1f063a1b0ef9ae86390db412e41f929fe183eecf6a905a2ab07143ea7605",
+    "scripts/ae_v4/fit.py": "82047c9fb772913de0643d3706c283942b71ba72c6a8be4d62ef0882f6dc6e7c",
+    "scripts/ae_v4/panels.py": "cecfbde730abd006e9b048e1cdbaa49b1e3b9f175da6a0fe639fcab53c290a14",
+    "scripts/ae_v4/period_data.py": "1fcd4f0c24dc62ab691fcd3693d574d5dd3c3d2c05abb2ecc794b00ce321f887",
+    "scripts/ae_v4/period_eval.py": "1a8a437ac3bd12c54e6bfd55ecb79cb2966812a6940012c2d879ac920b4600ea",
+    "scripts/ae_v4/period_fit.py": "8890ad8ba5ae38c3a1bc676a3eaae6376b28e84625d978deabf41c3bfce11bd2",
+    "scripts/ae_v4/summarize.py": "d332d28cc32711a97e83ce662bc07296ecb4f3563fd36db9e2db3432cd5a2e23"
+  },
+  "archive_sha256": {
+    "NSW1": "bece79ee707391a3ead8176802941980deb6fd9b89e8b3950d1b7efe52d3372a",
+    "QLD1": "3d4e465e27d0cbc9e48dc03c819ca884bf5786353e7f3aa2e8c7571faebac67e",
+    "TAS1": "a06151dfbc93f8c309f241295773ce48932b8a3665445bf4e8dcd02e46f98415"
+  },
+  "numpy": "1.26.4",
+  "python": "3.11.7",
+  "regions": [
+    "NSW1",
+    "QLD1",
+    "TAS1"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "bootstrap": {
+    "block_days": [
+      7,
+      14
+    ],
+    "draws": 2000,
+    "seed": 2026,
+    "design": "paired non-overlapping calendar blocks including short final block, same draws for all regions, seeds and methods, pointwise percentile 95%"
+  },
+  "inputs": {
+    "nsw1_predispatch.npz": "51d73fd24db3b881b78bd0763df421859d2b84383a7bf85ccf44674faf3697c3",
+    "qld1_predispatch.npz": "79ba498e6e86551b79109188671bbb288687f72b068f23caae6aa2b896bfc573",
+    "tas1_predispatch.npz": "c5d0cefe3a17ce7d89a926fd5b6fbc6b2884dc99dc09a2b8056f8f9bef888b18"
+  },
+  "manifest": "881382c474e02aec7f50e309d83bb7775e4afc580038bf5f1b78f46daed80a0c"
+}

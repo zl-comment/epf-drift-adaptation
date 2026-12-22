@@ -7,12 +7,13 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,placeins,array,needspace}
 \usepackage{newtxtext,newtxmath}
 \usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
-\usepackage{tikz}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta}
 \usepackage[colorlinks=true]{hyperref}
 \definecolor{teal}{HTML}{00645D}
 \definecolor{navy}{HTML}{17344D}
-\AddToHook{begindocument/end}{\hypersetup{linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={},pdftitle={面向储能调度的三层电价概率预测方法}}}
+\AddToHook{begindocument/end}{\hypersetup{linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={},pdftitle={面向储能调度的市场锚定与双路径自适应电价概率预测}}}
 \pdfstringdefDisableCommands{\def\corref#1{}}
 \DeclareMathOperator{\clip}{clip}
 \DeclareMathOperator{\med}{med}

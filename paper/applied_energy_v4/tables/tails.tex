@@ -1,0 +1,12 @@
+\begin{table}[!htbp]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{全时段上尾分位数损失与预调度高电价组的区间表现}\label{tab:tails}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+预测方法 & 全样本 $L_{0.90}$ & 全样本 $L_{0.95}$ & $C_{80}$ & 低于下限 & 高于上限 & $W_{80}$ & QS \\
+\midrule
+滚动树 & 16.685 & 13.809 & 79.38 & 9.57 & 11.05 & 528.51 & 202.81 \\
+DLinear & 16.572 & 13.767 & 79.68 & 14.04 & 6.27 & 421.88 & 206.78 \\
+DualTimesField & 16.358 & 13.727 & 78.15 & 15.21 & 6.64 & 396.26 & 206.04 \\
+PatchTST & 16.628 & 13.786 & 80.09 & 13.60 & 6.31 & 437.49 & 206.93 \\
+\bottomrule\end{tabular*}
+\par\smallskip\raggedright\footnotesize 前两项损失按全样本计算。其余各列只计发布预测时有完整预调度价格且该价格不低于 300 AUD/MWh 的时段。覆盖率与越界率以百分数表示，其余指标以 AUD/MWh 计。滚动树和三种融合均已校准。
+\end{table}

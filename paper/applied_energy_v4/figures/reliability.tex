@@ -1,0 +1,37 @@
+\begingroup
+\pgfplotsset{audit/.style={width=.322\linewidth,height=4.6cm,scale only axis=false,
+    tick label style={font=\scriptsize},title style={font=\footnotesize},
+    label style={font=\footnotesize},axis line style={black!38},
+    tick style={black!38},axis x line*=bottom,axis y line*=left,
+    ymajorgrids,grid style={gray!22},clip marker paths=false,
+    xlabel={树权重 $\omega$},xmin=0,xmax=1,xtick={0,0.25,0.5,0.75,1}},
+    dl/.style={teal,mark=*,mark size=1.25pt,line width=.85pt},
+    dt/.style={navy,mark=triangle*,mark size=1.4pt,line width=.8pt,dashed},
+    pt/.style={orange!80!black,mark=square*,mark size=1.05pt,line width=.8pt,densely dotted}}
+\begin{tikzpicture}
+\begin{axis}[audit,title={（a）全样本 QS},ymin=22.35,ymax=25.9,ytick={22.5,23.5,24.5,25.5}]
+\addplot[dl] table [x=weight,y=dlinearqs,col sep=comma]{figures/data/weights.csv};
+\addplot[dt] table [x=weight,y=fullqs,col sep=comma]{figures/data/weights.csv};
+\addplot[pt] table [x=weight,y=patchtstqs,col sep=comma]{figures/data/weights.csv};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[audit,title={（b）高电价覆盖率（\%）},ymin=47,ymax=63,ytick={48,52,56,60}]
+\addplot[dl] table [x=weight,y=dlinearcov,col sep=comma]{figures/data/weights.csv};
+\addplot[dt] table [x=weight,y=fullcov,col sep=comma]{figures/data/weights.csv};
+\addplot[pt] table [x=weight,y=patchtstcov,col sep=comma]{figures/data/weights.csv};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[audit,title={（c）全样本覆盖率（\%）},xmin=1,xmax=24,xtick={1,6,12,18,24},
+    xlabel={交付时段序号 $h$},ymin=74,ymax=89,ytick={75,80,85},
+    legend to name=forecastlegend,legend columns=4,legend style={draw=none,font=\footnotesize,column sep=7pt}]
+\addplot[dl,mark repeat=4] table [x=h,y=dlinear,col sep=comma]{figures/data/horizon.csv};
+\addplot[dt,mark repeat=4] table [x=h,y=full,col sep=comma]{figures/data/horizon.csv};
+\addplot[pt,mark repeat=4] table [x=h,y=patchtst,col sep=comma]{figures/data/horizon.csv};
+\addplot[black!65,line width=.82pt,mark=none] table [x=h,y=tree,col sep=comma]{figures/data/horizon.csv};
+\legend{DLinear,DualTimesField,PatchTST,滚动树}
+\end{axis}
+\end{tikzpicture}\par
+\pgfplotslegendfromname{forecastlegend}
+\endgroup
