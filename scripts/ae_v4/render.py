@@ -97,7 +97,7 @@ def tails():
         rows.append(r"\midrule")
     table("order","校准顺序与两端越界率的差异",
           ["网络","校准方法","QS","$C_{80}$","低于下限","高于上限","绝对差","$W_{80}$"],rows[:-1],
-          r"采用同一组未校准预测，自空记录起算。先校准各分支指先分别实施 LS-ACI 后等权融合。后两行分别对融合分位数实施 Sym-ACI 或 LS-ACI。覆盖率与越界率以百分数表示，绝对差为地区及种子等权平均后的两端越界率之差的绝对值（百分点）。QS 与宽度以 AUD/MWh 计。")
+          r"采用同一组未校准预测，从空误差记录开始校准。先校准各分支指先分别实施 LS-ACI 后等权融合。后两行分别对融合分位数实施 Sym-ACI 或 LS-ACI。覆盖率与越界率以百分数表示，绝对差为地区及种子等权平均后的两端越界率之差的绝对值（百分点）。QS 与宽度以 AUD/MWh 计。")
     folder=OUT.parent/"figures/data"
     with (DOC/"frozen/lead.csv").open() as stream:
         data=list(csv.DictReader(stream))
@@ -131,9 +131,9 @@ def factors():
             for arm,method in [("global","全局"),("both","完整")]:
                 rows.append(["",label if arm=="global" else "",method,*row(n+"_"+arm+"_"+key)])
         rows.append(r"\midrule")
-    table("crossed","树的更新方式与网络价格表征的交叉对照",
+    table("crossed","2023--2024 年分位树更新方式与网络价格表征的交叉对照",
           ["树模型","网络","表征","QS","MAE","高电价 $C_{80}$","高电价 $W_{80}$","净收益"],rows[:-1],
-          r"所有预测从空历史开始校准。网络与对应分位树等权融合。全局指训练期全局标准化，完整指市场锚定的局部残差表征。实际高电价组覆盖率以百分数表示，QS、MAE 与宽度以 AUD/MWh 计。净收益为 $\lambda=0.25$ 时的年化值（万澳元）。三地等权，随机种子为 2026。")
+          r"各组均从空误差记录开始校准。含网络的方案先将网络与对应分位树等权融合，再实施 LS-ACI。全局指训练期全局标准化，完整指市场锚定的局部残差表征。实际高电价组覆盖率以百分数表示，QS、MAE 与宽度以 AUD/MWh 计。净收益为 $\lambda=0.25$ 时的年化值（万澳元）。三地等权，随机种子为 2026。")
     rows=[]
     for n,label in NET.items():
         for key,method in (("global","全局标准化"),("plain","仅局部缩放"),("anchor","缩放与参照"),
@@ -144,10 +144,11 @@ def factors():
         rows.append(r"\midrule")
     table("factors","2023--2024 年局部价格变换对网络及其与滚动分位树融合结果的影响",
           ["网络","变换","网络 QS","融合 QS","MAE","高电价 $C_{80}$","高电价 $W_{80}$","净收益"],rows[:-1],
-          r"网络 QS 取未经校准的单网络预测，其余指标均取等权融合后从空历史校准的预测。除指定的变换外，沿用各自冻结参数。量纲与\tabref{crossed} 一致。改变参照系数时保留预调度输入。压缩同时涉及电价和指定的连续协变量。")
+          r"网络 QS 取未经校准的单网络预测，其余指标均取等权融合后从空误差记录开始校准的预测。各组沿用同一网络的超参数。量纲与\tabref{crossed} 一致。改变参照系数时保留预调度输入。压缩同时涉及电价和指定的连续协变量。")
     rows=[]
     for n,label in NET.items():
-        for j,(a,b,effect) in enumerate((("both_roll","global_roll","完整表征减全局标准化"),
+        for j,(a,b,effect) in enumerate((("both_roll","compress_roll","加入参照"),
+                                       ("both_roll","global_roll","完整减全局"),
                                        ("both_roll","both_fixed","滚动树减固定树"),
                                        ("both_roll",None,"交互差值"))):
             x=n+"_"+a+"__"
@@ -159,7 +160,7 @@ def factors():
             rows.append(rowx)
         rows.append(r"\midrule")
     table("interaction","交叉对照中预测与收益的配对差值",["网络","比较","总体 QS","高电价覆盖率","净收益"],rows[:-1],
-          r"首行固定滚动树，次行固定完整表征。交互差值为完整表征下滚动树相对固定树的差值减去全局标准化下的相应差值。每个单元格给出估计值及七天分块逐项 95\% 区间。三列单位依次为 AUD/MWh、百分点和万澳元。")
+          r"每种网络的前两行固定滚动树。加入参照指在局部缩放和压缩的基础上增加预调度参照项，完整减全局指完整表征减全局标准化。第三行固定完整表征。交互差值为完整表征下滚动树相对固定树的差值减去全局标准化下的相应差值。各项为估计值及七天分块逐项 95\% 区间。三列单位依次为 AUD/MWh、百分点和万澳元。")
 
 
 def period():
@@ -177,3 +178,4 @@ if __name__ == "__main__":
     money()
     tails()
     period()
+    factors()
